@@ -23,7 +23,7 @@ Las normas están en **`docs/standards/`**. Esta skill no las copia: las usa com
 | Responsive | patrones de `responsive.md` §2 |
 | Tests | regla sin test · fake con otra firma · acción crítica sin caso sin motivo · comprobación solo del estado HTTP |
 | Stack | tecnología o dependencia nueva que no figura en `stack.md` · patrón implementado distinto de su equivalencia declarada |
-| Dependencias | `npm`/`npx`/`package-lock.json` en vez de pnpm · lockfile sin actualizar o borrado · versión con menos de N días · rango abierto (`*`, `latest`) · imagen `latest` o sin versión exacta · script de instalación nuevo habilitado sin motivo · `pip install` fuera del lockfile (ver `std-dependency-audit`) |
+| Dependencias | `npm`/`npx`/`package-lock.json` en vez de pnpm (salvo `npm install -g pnpm@x.y.z`) · lockfile sin actualizar o borrado · versión con menos de N días · rango abierto (`*`, `latest`) · imagen `latest` o sin versión exacta · script de instalación nuevo habilitado sin motivo · `pip install` fuera del lockfile (ver `std-dependency-audit`) |
 | Seguimiento | plan, changelog con comandos o estado actual sin actualizar · docs funcionales que no cambiaron en el mismo commit · flujo o spec que sigue diciendo "diseño" en algo construido · identificador de hito repetido |
 
 3. **Seguridad a fondo:** si el cambio toca autenticación, permisos, endpoints públicos, enlaces o códigos, secretos, archivos subidos, datos personales o una integración, correr además la auditoría `security-audit` (`docs/standards/security.md §7`), si está instalada. Si no lo está, recomendar instalarla y no instalarla por cuenta propia.

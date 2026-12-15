@@ -1,7 +1,9 @@
 ﻿<#
 Instala el kit de normas en un proyecto: copia archivos de texto, nada más.
 Seguro por diseño: sin red, sin privilegios, no ejecuta lo que copia, simulación por defecto,
-no sobrescribe (salvo -Force, que deja un respaldo .bak).
+no sobrescribe (salvo -Force, que deja un respaldo .bak sin pisar los anteriores).
+Ni con -Force se tocan los archivos que completa el proyecto: docs\current_stage.md nunca,
+y docs\standards\stack.md solo si además se pide un perfil con -Stack.
 
 Uso (PowerShell 5.1 o 7):
   .\scripts\install.ps1 -Target ..\mi-proyecto                          # simulación
@@ -15,7 +17,7 @@ Uso (PowerShell 5.1 o 7):
   .\scripts\install.ps1 -Target ..\mi-proyecto -Skills std-milestone,std-code-review -Apply
   .\scripts\install.ps1 -ListSkills                                     # skills disponibles
 Menú interactivo: .\install.ps1 (o doble clic en install.cmd) en la raíz del kit.
-Herramientas: claude, cursor, copilot, windsurf, cline, agents, gemini (por defecto: all). Skills: por defecto all.
+Herramientas: claude, cursor, copilot, windsurf, cline, agents, gemini, none (por defecto: all). Skills: por defecto all.
 Sin -Stack, docs\standards\stack.md queda como plantilla para completar (skill std-stack-setup).
 Si la política de ejecución lo bloquea: powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1 ...
 #>
@@ -33,7 +35,8 @@ param(
 )
 $ErrorActionPreference = "Stop"
 $KitDir = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
-$SelectedTools = @($Tools | ForEach-Object { $_ -split "," } | ForEach-Object { $_.Trim().ToLower() })
+$SelectedTools = @($Tools | ForEach-Object { $_ -split "," } | ForEach-Object { $_.Trim().ToLower() } | Where-Object { $_ -ne "" })
+$AvailableTools = @("claude", "cursor", "copilot", "windsurf", "cline", "agents", "gemini")
 $AvailableStacks = @(Get-ChildItem -Path (Join-Path $KitDir "profiles") -Filter "*.md" -File | ForEach-Object { $_.BaseName })
 
 $SelectedSkills = @($Skills | ForEach-Object { $_ -split "," } | ForEach-Object { $_.Trim().ToLower() })
@@ -45,6 +48,11 @@ foreach ($SkillName in $SelectedSkills) {
   if ($SkillName -eq "all") { continue }
   if ($SkillName -notmatch '^[a-z0-9-]+$') { Write-Error "Nombre de skill inválido: $SkillName" }
   if ($AvailableSkills -notcontains $SkillName) { Write-Error "No existe la skill '$SkillName' (ver -ListSkills)." }
+}
+$ToolsHint = "Disponibles: $($AvailableTools -join ', '), all, none"
+if ($SelectedTools.Count -eq 0) { Write-Error "-Tools está vacío. $ToolsHint" }
+foreach ($ToolName in $SelectedTools) {
+  if (($AvailableTools + @("all", "none")) -notcontains $ToolName) { Write-Error "No existe la herramienta '$ToolName'. $ToolsHint" }
 }
 if ($Adopt -and $Force) { Write-Error "-Adopt no se combina con -Force: en un proyecto existente no se pisa nada." }
 if ($Stack -ne "") {
@@ -58,6 +66,20 @@ function Test-ToolSelected([string]$ToolName) {
   return ($SelectedTools -contains "all") -or ($SelectedTools -contains $ToolName)
 }
 
+# Primer nombre de respaldo libre: .bak, .bak.1, .bak.2... Así un respaldo nunca pisa a otro.
+function Get-NextBackupPath([string]$OriginalFile) {
+  $BackupPath = "$OriginalFile.bak"
+  $BackupNumber = 0
+  while (Test-Path $BackupPath) { $BackupNumber++; $BackupPath = "$OriginalFile.bak.$BackupNumber" }
+  return $BackupPath
+}
+
+# Para los archivos que completa el proyecto: se crean si faltan y después no se tocan, ni con -Force.
+function Copy-ProjectFile([string]$RelativeSource, [string]$DestinationFile) {
+  if (Test-Path $DestinationFile) { Write-Output "  = lo completa el proyecto, no se toca: $DestinationFile"; return }
+  Copy-KitFile $RelativeSource $DestinationFile
+}
+
 function Copy-KitFile([string]$RelativeSource, [string]$DestinationFile) {
   $SourceFile = Join-Path $KitDir $RelativeSource
   if (-not (Test-Path $SourceFile -PathType Leaf)) { Write-Warning "falta en el kit: $RelativeSource"; return }
@@ -66,12 +88,16 @@ function Copy-KitFile([string]$RelativeSource, [string]$DestinationFile) {
     $ForceHint = if ($Adopt) { "" } else { " o usá -Force" }
     Write-Output "  = ya existe, no se toca: $DestinationFile (combinalo a mano$ForceHint)"; return
   }
+  if ($DestinationExists -and (Get-FileHash $SourceFile).Hash -eq (Get-FileHash $DestinationFile).Hash) {
+    Write-Output "  = sin cambios: $DestinationFile"; return
+  }
   if (-not $Apply) { Write-Output "  + copiaría: $RelativeSource -> $DestinationFile"; return }
   $DestinationFolder = Split-Path $DestinationFile -Parent
   New-Item -ItemType Directory -Force -Path $DestinationFolder | Out-Null
   if ($DestinationExists) {
-    Copy-Item $DestinationFile "$DestinationFile.bak" -Force
-    Write-Output "  ~ respaldo: $DestinationFile.bak"
+    $BackupFile = Get-NextBackupPath $DestinationFile
+    Copy-Item $DestinationFile $BackupFile
+    Write-Output "  ~ respaldo: $BackupFile"
   }
   Copy-Item $SourceFile $DestinationFile -Force
   Write-Output "  + copiado: $DestinationFile"
@@ -87,6 +113,8 @@ function Copy-StandardsInto([string]$StandardsFolder) {
   Get-ChildItem -Path (Join-Path $KitDir "standards") -File | ForEach-Object {
     if ($_.Name -eq "stack.md" -and $Stack -ne "") {
       Copy-KitFile (Join-Path "profiles" "$Stack.md") (Join-Path $StandardsFolder "stack.md")
+    } elseif ($_.Name -eq "stack.md") {
+      Copy-ProjectFile "standards\stack.md" (Join-Path $StandardsFolder "stack.md")
     } else {
       Copy-KitFile (Join-Path "standards" $_.Name) (Join-Path $StandardsFolder $_.Name)
     }
@@ -116,12 +144,15 @@ $TargetDir = (Resolve-Path $Target).Path
 if ($TargetDir -eq $KitDir) { Write-Error "El destino no puede ser el propio kit." }
 Write-Output "Proyecto: $TargetDir"
 
-$StackLabel = if ($Stack -ne "") { $Stack } else { "plantilla para completar" }
+$IsStackKept = ($Stack -eq "") -and (Test-Path (Join-Path $TargetDir "docs\standards\stack.md"))
+$StackLabel = if ($Stack -ne "") { $Stack } elseif ($IsStackKept) { "el que ya tiene el proyecto" } else { "plantilla para completar" }
 Write-Output "Normas -> docs\standards\ (stack: $StackLabel)"
 Copy-StandardsInto (Join-Path $TargetDir "docs\standards")
 # Procedimientos neutrales: cualquier asistente (o persona) los lee desde ahí, use la herramienta que use.
 Write-Output "Procedimientos (skills) -> docs\standards\skills\"
 Copy-SkillsInto (Join-Path $TargetDir "docs\standards\skills")
+Write-Output "Estado actual del proyecto -> docs\current_stage.md"
+Copy-ProjectFile "templates\current_stage.md" (Join-Path $TargetDir "docs\current_stage.md")
 
 if (Test-ToolSelected "claude") {
   Write-Output "Claude Code"
@@ -160,5 +191,5 @@ Próximos pasos (proyecto existente):
 "@
 }
 
-if ($Stack -eq "") { Write-Output "Pendiente: completá docs\standards\stack.md (a mano o con la skill std-stack-setup)." }
+if ($Stack -eq "" -and -not $IsStackKept) { Write-Output "Pendiente: completá docs\standards\stack.md (a mano o con la skill std-stack-setup)." }
 Write-Output "Listo. Revisá los archivos copiados y commitealos en el proyecto si corresponde."

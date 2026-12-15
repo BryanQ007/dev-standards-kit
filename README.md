@@ -31,7 +31,7 @@ dev-standards-kit/
 ├─ rules/            un puente por herramienta: resumen corto que apunta a docs/standards/
 │  ├─ agents/AGENTS.md · claude/CLAUDE.md · gemini/GEMINI.md
 │  ├─ cursor/rules/*.mdc · copilot/… · windsurf/rules/*.md · cline/*.md
-├─ templates/adoption_report.md       plantilla del informe de adopción (la deja --adopt)
+├─ templates/        current_stage.md (estado actual, se instala siempre) · adoption_report.md (la deja --adopt)
 ├─ install.sh · install.ps1 · install.cmd   ★ abren el menú de instalación (Tutorial 0)
 └─ scripts/
    ├─ menu.sh · menu.ps1               el menú: pregunta, muestra la simulación y confirma
@@ -130,11 +130,15 @@ rm -rf /tmp/dev-standards-kit
 mi-proyecto/
 ├─ docs/standards/            normas + stack.md
 ├─ docs/standards/skills/     procedimientos
+├─ docs/current_stage.md      estado actual (se crea si falta; lo completa el proyecto)
 ├─ docs/adoption_report.md    (solo en modo adopción)
 └─ AGENTS.md, .cursor/rules/, .github/…   (solo las herramientas elegidas)
 ```
 
-Para actualizar esas copias con una versión nueva del kit, corré el instalador otra vez. Con `--force`, reemplaza lo anterior y deja un respaldo `.bak`.
+Para actualizar esas copias con una versión nueva del kit, corré el instalador otra vez con `--force`:
+- **las normas, las skills y las reglas** que cambiaron se reemplazan, y la copia anterior queda en `.bak` (`.bak.1`, `.bak.2`… si ya había uno);
+- **`docs/standards/stack.md` no se toca**, salvo que pidas un perfil con `--stack`;
+- **`docs/current_stage.md` no se toca nunca.**
 
 ---
 
@@ -159,7 +163,7 @@ Es la forma más simple: un menú en la consola pregunta qué instalar.
 3. Elegí una opción:
    ```text
    ==================================================
-     dev-standards-kit 1.3.0 · instalador
+     dev-standards-kit 1.3.1 · instalador
    ==================================================
      1. Instalar todas las skills y las reglas de las herramientas que elijas
      2. Instalar eligiendo skills y herramientas
@@ -200,14 +204,14 @@ Sin menú, para scripts o CI, se usan los instaladores de `scripts/` con opcione
    ```bash
    sh scripts/install.sh --target ../mi-proyecto --stack nextjs-fastapi-postgres --apply
    ```
-   - Para instalar solo algunas herramientas, agregá `--tools agents,cursor` (PowerShell: `-Tools agents,cursor`). Las opciones son `claude`, `agents`, `cursor`, `copilot`, `windsurf`, `cline` y `gemini`; por defecto se instalan todas.
+   - Para instalar solo algunas herramientas, agregá `--tools agents,cursor` (PowerShell: `-Tools agents,cursor`). Las opciones son `claude`, `agents`, `cursor`, `copilot`, `windsurf`, `cline` y `gemini`; por defecto se instalan todas, y `none` no instala ninguna. Un nombre que no existe da error y no copia nada.
    - **Siempre se instalan:** las normas, en `docs/standards/`, y los procedimientos, en `docs/standards/skills/`.
-   - **Si un archivo ya existe**, no se toca: el instalador avisa, para que lo combines a mano. Con `--force` (`-Force`) se reemplaza, dejando un respaldo `.bak`.
+   - **Si un archivo ya existe**, no se toca: el instalador avisa, para que lo combines a mano. Con `--force` (`-Force`) se reemplaza, dejando un respaldo `.bak`. `stack.md` y `current_stage.md` no se reemplazan ([detalle](#qué-queda-en-tu-proyecto-con-cualquier-forma)).
 5. Si no usaste un perfil, completá `docs/standards/stack.md` (ver [Tutorial 3](#tutorial-3--declarar-el-stack)).
 6. Creá la base de la documentación del proyecto en `docs/`:
    - `context.md`: qué es el producto y qué entra en la etapa activa;
    - `business_rules.md`: las reglas `RN-xx`;
-   - `plan.md`, `changelog.md` y `current_stage.md`: el seguimiento ([Tutorial 4](#tutorial-4--trabajar-por-hitos)).
+   - `plan.md` y `changelog.md`: el seguimiento. `current_stage.md` ya lo dejó el instalador, para completar ([Tutorial 4](#tutorial-4--trabajar-por-hitos)).
 7. Revisá lo copiado con `git diff` y commitealo en el proyecto.
 
 ---
@@ -391,20 +395,25 @@ El ejemplo completo está en `database.md §6`.
 
 ## Tutorial 7 — Pasar de npm a pnpm
 
-1. Instalá pnpm (por ejemplo `corepack enable pnpm`) y comprobá la versión con `pnpm --version`.
+1. Instalá pnpm en una versión exacta, con la antigüedad mínima de `stack.md`, y comprobala con `pnpm --version`:
+   ```bash
+   npm install -g pnpm@x.y.z   # el único uso de npm
+   ```
+   Anotá la misma versión en `package.json`: `"packageManager": "pnpm@x.y.z"`. No uses Corepack: Node.js 25 y posteriores no lo incluyen. pnpm 11 necesita Node.js 22 o posterior.
 2. En la carpeta del frontend, convertí el lockfile:
    ```bash
    pnpm import                 # crea pnpm-lock.yaml desde package-lock.json
    rm package-lock.json && rm -rf node_modules
    pnpm install
    ```
-3. Configurá la seguridad en `pnpm-workspace.yaml` (o `.npmrc`):
+3. Configurá la seguridad en `pnpm-workspace.yaml` (pnpm 11 ya no lee estos ajustes de `.npmrc`):
    ```yaml
    minimumReleaseAge: 10080          # 7 días, en minutos
-   onlyBuiltDependencies:            # los únicos paquetes que pueden correr scripts de instalación
-     - <paquete-que-lo-necesita>
+   allowBuilds:                      # los únicos paquetes que pueden correr scripts de instalación
+     <paquete-que-lo-necesita>: true
    ```
-4. En los `Dockerfile`, reemplazá `npm ci` por `corepack enable pnpm && pnpm install --frozen-lockfile`, y `npm run` por `pnpm run`.
+   Con pnpm 10 o anterior, en lugar de `allowBuilds` va la lista `onlyBuiltDependencies` (`- <paquete>`).
+4. En los `Dockerfile`, reemplazá `npm ci` por `npm install -g pnpm@x.y.z && pnpm install --frozen-lockfile`, y `npm run` por `pnpm run`.
 5. En `stack.md §4`, en los scripts y en la documentación, cambiá `npx` por `pnpm exec` (o `pnpm dlx` para lo de una sola vez).
 6. Corré lint, tipos, tests y la construcción de las imágenes. Commiteá el cambio como un hito propio.
 
@@ -442,7 +451,7 @@ Después, según la herramienta:
 - **El menú** solo pregunta y llama a los instaladores. Siempre muestra primero la simulación, y nada se copia sin una `s` explícita. `install.cmd` usa `-ExecutionPolicy Bypass` solo para ese proceso, sin cambiar la configuración del equipo.
 - **Los instaladores** solo copian archivos del kit al proyecto indicado:
   - sin red, sin privilegios, y no ejecutan lo que copian;
-  - arrancan en **simulación** y no sobrescriben sin `--force`; si lo hacen, dejan un `.bak`;
+  - arrancan en **simulación** y no sobrescriben sin `--force`; si lo hacen, dejan un `.bak` que no pisa a los anteriores;
   - validan el nombre del perfil, así que no pueden leer fuera del kit.
 - **Sin secretos ni datos:** el kit no contiene credenciales, URLs privadas ni datos personales. `stack.md` lleva nombres de tecnologías y comandos, **nunca** valores de variables de entorno.
 - **Lo externo se instala aparte:** la skill `security-audit` no viene en el kit ni la instalan los instaladores (Tutorial 5.2).
@@ -454,7 +463,7 @@ Después, según la herramienta:
 
 1. Editá `standards/`. Si cambia algo indispensable, también el resumen de `rules/`. Para un stack nuevo, agregá un perfil en `profiles/`.
 2. Subí la versión en `VERSION` y anotá el cambio en `CHANGELOG.md`.
-3. Reinstalá en cada proyecto con `--force` (deja respaldo), o copiá solo lo que cambió.
+3. Reinstalá en cada proyecto con `--force` (deja respaldo y conserva `stack.md`), o copiá solo lo que cambió.
 4. Para comparar un proyecto con el kit:
    ```bash
    diff -r dev-standards-kit/standards mi-proyecto/docs/standards

@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.3.1 — 2026-12-15
+
+**Correcciones de los instaladores (sh y PowerShell)**
+- **Actualizar con `--force` ya no borra `docs/standards/stack.md`.** Antes lo reemplazaba por la plantilla, y una segunda corrida también pisaba el respaldo. Ahora solo se reemplaza si se pide un perfil con `--stack`.
+- **Un respaldo nunca pisa a otro:** `.bak`, `.bak.1`, `.bak.2`…
+- **Un archivo igual al del kit no se copia ni genera respaldo** ("sin cambios").
+- **`--tools` con un nombre que no existe da error** y no copia nada. Antes terminaba en "Listo" sin instalar las reglas. `none` sigue siendo válido.
+- **`docs/current_stage.md` se crea si falta**, desde `templates/current_stage.md`. `CLAUDE.md` lo importaba y no existía. Si ya existe, no se toca nunca.
+
+**pnpm 11 y Node.js 25**
+- `allowBuilds` en lugar de `onlyBuiltDependencies`, que pnpm 11 eliminó, y los ajustes en `pnpm-workspace.yaml`, no en `.npmrc`.
+- pnpm se instala en versión exacta con `npm install -g pnpm@x.y.z`, sin Corepack: Node.js 25 ya no lo incluye.
+- Al día: `security.md §8.1`, `std-dependency-audit`, `std-code-review` y el Tutorial 7.
+
+**Menú (cambios del 2 y el 5 de noviembre que no estaban anotados)**
+- Las opciones 1, 2 y 3 preguntan las herramientas en dos pasos: editor o IDE, y asistente de IA. Solo se crean las carpetas de lo elegido.
+- La opción 1 instala todas las skills con las reglas de las herramientas elegidas, no las de todas.
+
+**Para actualizar un proyecto:** `sh scripts/install.sh --target <proyecto> --tools <las que usa> --force --apply`. Si una actualización anterior reemplazó tu `stack.md`, recuperalo del historial de git del proyecto.
+
 ## 1.3.0 — 2026-10-29
 
 **Menú de instalación por consola**

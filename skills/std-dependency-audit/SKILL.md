@@ -15,11 +15,14 @@ La norma es **`docs/standards/security.md §8`**. Los comandos, el gestor de paq
    - cada `Dockerfile` y `docker-compose*.yml`: imagen base, versión, digest y qué gestor usa al instalar;
    - los runtimes: versión de Node.js, Python o el que corresponda, en el stack y en las imágenes.
 2. **Configuración de pnpm:**
+   - versión exacta en `packageManager` (`package.json`), la misma en CI y Docker;
+   - ajustes en `pnpm-workspace.yaml` (pnpm 11 ya no los lee de `.npmrc`);
    - `minimumReleaseAge` acorde a `stack.md`;
-   - `onlyBuiltDependencies` con la lista mínima;
+   - `allowBuilds` con lo mínimo en `true` (en pnpm 10 o anterior, `onlyBuiltDependencies`). Si el proyecto usa pnpm 11 o posterior y conserva `onlyBuiltDependencies`, anotarlo: esa clave ya no tiene efecto;
    - `pnpm-lock.yaml` versionado;
    - `--frozen-lockfile` en Docker y CI;
-   - ningún `npm`/`npx` en scripts, Dockerfiles ni documentación.
+   - ningún `npm`/`npx` en scripts, Dockerfiles ni documentación, salvo `npm install -g pnpm@x.y.z` para instalar pnpm;
+   - ningún `corepack` si la versión de Node.js es 25 o posterior: no lo incluye.
 3. **Antigüedad** de cada versión instalada o propuesta. Se mira la fecha de publicación con el comando de `stack.md §4`, por ejemplo `pnpm view <paquete>@<versión> time --json` o la API JSON de PyPI. **Menos de N días** → proponer la versión anterior que cumpla, o esperar. La excepción es un parche de seguridad urgente: se anota el motivo.
 4. **Vulnerabilidades conocidas**, con los comandos de `stack.md §4`:
    - `pnpm audit --prod`;

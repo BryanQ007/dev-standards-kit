@@ -109,9 +109,12 @@ Un paquete comprometido entra por una instalación normal. Por eso las dependenc
   - un solo almacén con verificación de integridad;
   - **no corre los scripts de instalación** de las dependencias salvo los aprobados;
   - **antigüedad mínima** de las versiones.
-- **Configuración** (en `pnpm-workspace.yaml` o `.npmrc` del proyecto):
+- **Configuración** (en `pnpm-workspace.yaml`; desde pnpm 11, `.npmrc` solo se lee para registro, autenticación y red):
   - `minimumReleaseAge`: los minutos de la antigüedad mínima. Por ejemplo, `10080` = 7 días; el valor está en `stack.md`;
-  - `onlyBuiltDependencies`: la lista explícita de las pocas dependencias que pueden correr scripts de instalación (`postinstall`). Todo lo demás queda bloqueado.
+  - `allowBuilds`: el mapa `paquete: true` de las pocas dependencias que pueden correr scripts de instalación (`postinstall`). Todo lo demás queda bloqueado. Reemplaza a `onlyBuiltDependencies`, que pnpm 11 eliminó; con pnpm 10 o anterior se usa la lista `onlyBuiltDependencies`.
+- **Versión de pnpm:** exacta, en el campo `packageManager` de `package.json` (`pnpm@x.y.z`), con la antigüedad mínima.
+  - En equipos, CI y Docker se instala esa misma versión: `npm install -g pnpm@x.y.z`. Es el **único** uso permitido de `npm`.
+  - No se depende de Corepack: Node.js 25 y posteriores no lo incluyen.
 - **Lockfile:** `pnpm-lock.yaml` se versiona. Las instalaciones de CI y de Docker usan `pnpm install --frozen-lockfile`. Nunca se borra el lockfile para "arreglar" una instalación.
 - **Mudar un proyecto de npm:** `pnpm import` (convierte `package-lock.json`), borrar `package-lock.json` y `node_modules`, y actualizar los Dockerfiles y los comandos de `stack.md`.
 
