@@ -1,8 +1,8 @@
 #!/usr/bin/env sh
 # Instala el kit de normas en un proyecto: copia archivos de texto, nada más.
 # Seguro por diseño: sin red, sin sudo, no ejecuta lo que copia, simulación por defecto,
-# no sobrescribe (salvo --force, que deja un respaldo .bak sin pisar los anteriores).
-# Ni con --force se tocan los archivos que completa el proyecto: docs/current_stage.md nunca,
+# no sobrescribe, salvo con --update (solo lo que el proyecto no modificó) o --force (deja un respaldo .bak).
+# Lo que completa el proyecto no se toca ni con --force: la base de docs/ (plan, changelog, estado actual…) nunca,
 # y docs/standards/stack.md solo si además se pide un perfil con --stack.
 #
 # Uso:
@@ -16,6 +16,8 @@
 #                                                                       # deja docs/adoption_report.md y los pasos
 #   sh scripts/install.sh --target ../mi-proyecto --skills std-milestone,std-code-review --apply
 #   sh scripts/install.sh --list-skills                                 # skills disponibles
+#   sh scripts/install.sh --target ../mi-proyecto --update --apply       # trae la versión nueva del kit: actualiza lo que
+#                                                                       # el proyecto no modificó y deja lo demás en .new
 # Menú interactivo: sh install.sh (en la raíz del kit).
 # Herramientas: claude, cursor, copilot, windsurf, cline, agents, gemini, none (por defecto: all). Skills: por defecto all.
 # Sin --stack, docs/standards/stack.md queda como plantilla para completar (skill std-stack-setup).
@@ -30,9 +32,16 @@ IS_APPLY=0
 IS_FORCE=0
 IS_PERSONAL_SKILLS=0
 IS_ADOPT=0
+IS_UPDATE=0
+IS_CHOICE_GIVEN=0
+KIT_VERSION=$(tr -d '\r\n' < "$KIT_DIR/VERSION")
 AVAILABLE_TOOLS="claude cursor copilot windsurf cline agents gemini"
 
 while [ $# -gt 0 ]; do
+  case "$1" in
+    --target|--tools|--skills|--stack) [ $# -ge 2 ] || { echo "Falta el valor de $1." >&2; exit 2; } ;;
+  esac
+  case "$1" in --tools|--skills|--stack) IS_CHOICE_GIVEN=1 ;; esac
   case "$1" in
     --target) TARGET_DIR="$2"; shift 2 ;;
     --tools) SELECTED_TOOLS="$2"; shift 2 ;;
@@ -48,13 +57,19 @@ while [ $# -gt 0 ]; do
     --force) IS_FORCE=1; shift ;;
     --personal-skills) IS_PERSONAL_SKILLS=1; shift ;;
     --adopt) IS_ADOPT=1; shift ;;
-    -h|--help) sed -n '2,21p' "$0"; exit 0 ;;
+    --update) IS_UPDATE=1; shift ;;
+    -h|--help) sed -n '2,23p' "$0"; exit 0 ;;
     *) echo "Opción desconocida: $1" >&2; exit 2 ;;
   esac
 done
 
 if [ "$IS_ADOPT" -eq 1 ] && [ "$IS_FORCE" -eq 1 ]; then
   echo "--adopt no se combina con --force: en un proyecto existente no se pisa nada." >&2; exit 2
+fi
+
+if [ "$IS_UPDATE" -eq 1 ] && [ $((IS_ADOPT + IS_FORCE + IS_PERSONAL_SKILLS + IS_CHOICE_GIVEN)) -gt 0 ]; then
+  echo "--update usa lo que el proyecto ya tiene instalado: no se combina con --tools, --skills, --stack, --force, --adopt ni --personal-skills." >&2
+  echo "Para sumar una herramienta o una skill, instalala sin --update." >&2; exit 2
 fi
 
 if [ -n "$SELECTED_STACK" ]; then
@@ -95,76 +110,8 @@ is_tool_selected() {
   case ",$SELECTED_TOOLS," in *",all,"*|*",$1,"*) return 0 ;; *) return 1 ;; esac
 }
 
-# Primer nombre de respaldo libre: .bak, .bak.1, .bak.2… Así un respaldo nunca pisa a otro.
-next_backup_path() {
-  backup_path="$1.bak"
-  backup_number=0
-  while [ -e "$backup_path" ]; do
-    backup_number=$((backup_number + 1)); backup_path="$1.bak.$backup_number"
-  done
-  echo "$backup_path"
-}
-
-# Para los archivos que completa el proyecto: se crean si faltan y después no se tocan, ni con --force.
-copy_project_file() {
-  if [ -e "$2" ]; then echo "  = lo completa el proyecto, no se toca: $2"; return 0; fi
-  copy_kit_file "$1" "$2"
-}
-
-copy_kit_file() {
-  source_file="$KIT_DIR/$1"
-  destination_file="$2"
-  if [ ! -f "$source_file" ]; then echo "  ! falta en el kit: $1" >&2; return 1; fi
-  if [ -e "$destination_file" ] && [ "$IS_FORCE" -eq 0 ]; then
-    if [ "$IS_ADOPT" -eq 1 ]; then
-      echo "  = ya existe, no se toca: $destination_file (combinalo a mano)"
-    else
-      echo "  = ya existe, no se toca: $destination_file (combinalo a mano o usá --force)"
-    fi
-    return 0
-  fi
-  if [ -e "$destination_file" ] && cmp -s "$source_file" "$destination_file"; then
-    echo "  = sin cambios: $destination_file"; return 0
-  fi
-  if [ "$IS_APPLY" -eq 0 ]; then echo "  + copiaría: $1 -> $destination_file"; return 0; fi
-  mkdir -p "$(dirname -- "$destination_file")"
-  if [ -e "$destination_file" ]; then
-    backup_file=$(next_backup_path "$destination_file")
-    cp -p "$destination_file" "$backup_file"
-    echo "  ~ respaldo: $backup_file"
-  fi
-  cp "$source_file" "$destination_file"
-  echo "  + copiado: $destination_file"
-}
-
-copy_kit_folder() {
-  for kit_file in "$KIT_DIR/$1"/*; do
-    [ -f "$kit_file" ] || continue
-    copy_kit_file "$1/$(basename -- "$kit_file")" "$2/$(basename -- "$kit_file")"
-  done
-}
-
-copy_standards_into() {
-  for kit_file in "$KIT_DIR"/standards/*; do
-    [ -f "$kit_file" ] || continue
-    standard_name=$(basename -- "$kit_file")
-    if [ "$standard_name" = "stack.md" ] && [ -n "$SELECTED_STACK" ]; then
-      copy_kit_file "profiles/$SELECTED_STACK.md" "$1/stack.md"
-    elif [ "$standard_name" = "stack.md" ]; then
-      copy_project_file "standards/stack.md" "$1/stack.md"
-    else
-      copy_kit_file "standards/$standard_name" "$1/$standard_name"
-    fi
-  done
-}
-
-copy_skills_into() {
-  for skill_dir in "$KIT_DIR"/skills/*/; do
-    skill_name=$(basename -- "$skill_dir")
-    is_skill_selected "$skill_name" || continue
-    copy_kit_file "skills/$skill_name/SKILL.md" "$1/$skill_name/SKILL.md"
-  done
-}
+. "$KIT_DIR/scripts/lib/manifest.sh"
+. "$KIT_DIR/scripts/lib/files.sh"
 
 [ "$IS_APPLY" -eq 0 ] && echo "SIMULACIÓN (no se copia nada). Agregá --apply para instalar."
 
@@ -172,6 +119,7 @@ if [ "$IS_PERSONAL_SKILLS" -eq 1 ]; then
   echo "Skills personales de Claude Code -> $HOME/.claude/skills"
   copy_skills_into "$HOME/.claude/skills"
   [ -z "$TARGET_DIR" ] && exit 0
+  NEW_ENTRIES="$NEWLINE"  # las personales no son del proyecto: no van a su manifiesto
 fi
 
 if [ -z "$TARGET_DIR" ] || [ ! -d "$TARGET_DIR" ]; then
@@ -181,10 +129,22 @@ TARGET_DIR=$(CDPATH= cd -- "$TARGET_DIR" && pwd)
 if [ "$TARGET_DIR" = "$KIT_DIR" ]; then echo "El destino no puede ser el propio kit." >&2; exit 2; fi
 echo "Proyecto: $TARGET_DIR"
 
+load_previous_installation
+if [ "$IS_UPDATE" -eq 1 ]; then
+  if [ -z "$OLD_VERSION" ]; then
+    echo "Este proyecto no tiene el kit instalado: instalalo sin --update." >&2; exit 2
+  fi
+  available_skills=$(for skill_dir in "$KIT_DIR"/skills/*/; do basename -- "$skill_dir"; done | tr '\n' ' ')
+  SELECTED_TOOLS=$(keep_available_choices "$OLD_TOOLS" "$AVAILABLE_TOOLS")
+  SELECTED_SKILLS=$(keep_available_choices "$OLD_SKILLS" "$available_skills")
+  if [ -f "$KIT_DIR/profiles/$OLD_STACK.md" ]; then SELECTED_STACK="$OLD_STACK"; fi
+  echo "Versión del kit: $OLD_VERSION -> $KIT_VERSION · herramientas: $SELECTED_TOOLS · skills: $SELECTED_SKILLS"
+fi
+
 STACK_LABEL="${SELECTED_STACK:-plantilla para completar}"
 IS_STACK_PENDING=1
 [ -n "$SELECTED_STACK" ] && IS_STACK_PENDING=0
-if [ -z "$SELECTED_STACK" ] && [ -e "$TARGET_DIR/docs/standards/stack.md" ]; then
+if { [ -z "$SELECTED_STACK" ] || [ "$IS_UPDATE" -eq 1 ]; } && [ -e "$TARGET_DIR/docs/standards/stack.md" ]; then
   STACK_LABEL="el que ya tiene el proyecto"
   IS_STACK_PENDING=0
 fi
@@ -193,13 +153,15 @@ copy_standards_into "$TARGET_DIR/docs/standards"
 # Procedimientos neutrales: cualquier asistente (o persona) los lee desde ahí, use la herramienta que use.
 echo "Procedimientos (skills) -> docs/standards/skills/"
 copy_skills_into "$TARGET_DIR/docs/standards/skills"
-echo "Estado actual del proyecto -> docs/current_stage.md"
-copy_project_file "templates/current_stage.md" "$TARGET_DIR/docs/current_stage.md"
+echo "Base de la documentación del proyecto -> docs/"
+copy_project_docs
 
 if is_tool_selected claude; then
   echo "Claude Code"
   copy_kit_file "rules/claude/CLAUDE.md" "$TARGET_DIR/CLAUDE.md"
-  [ "$IS_PERSONAL_SKILLS" -eq 1 ] || copy_skills_into "$TARGET_DIR/.claude/skills"
+  # Sin copia en el proyecto si las skills son personales; --update respeta cómo estaba instalado.
+  if [ "$IS_UPDATE" -eq 1 ] && ! ls -d "$TARGET_DIR"/.claude/skills/std-* >/dev/null 2>&1; then :
+  elif [ "$IS_PERSONAL_SKILLS" -eq 0 ]; then copy_skills_into "$TARGET_DIR/.claude/skills"; fi
 fi
 if is_tool_selected agents; then
   echo "AGENTS.md (Codex, Cursor, Jules, Zed, Aider…)"
@@ -227,7 +189,7 @@ fi
 
 if [ "$IS_ADOPT" -eq 1 ]; then
   echo "Adopción en un proyecto existente"
-  copy_kit_file "templates/adoption_report.md" "$TARGET_DIR/docs/adoption_report.md"
+  copy_project_file "templates/adoption_report.md" "$TARGET_DIR/docs/adoption_report.md"
   cat <<'ADOPT_STEPS'
 Próximos pasos (proyecto existente):
   1. Combiná a mano los archivos marcados "ya existe, no se toca".
@@ -239,5 +201,19 @@ Próximos pasos (proyecto existente):
 ADOPT_STEPS
 fi
 
+carry_over_entries
+if [ "$IS_APPLY" -eq 1 ]; then
+  if [ "$IS_UPDATE" -eq 0 ]; then
+    SELECTED_TOOLS=$(merge_choices "$OLD_TOOLS" "$SELECTED_TOOLS")
+    SELECTED_SKILLS=$(merge_choices "$OLD_SKILLS" "$SELECTED_SKILLS")
+    SELECTED_STACK=${SELECTED_STACK:-$OLD_STACK}
+  fi
+  write_manifest "$SELECTED_TOOLS" "$SELECTED_SKILLS" "$SELECTED_STACK"
+fi
+
+if [ "$IS_UPDATE" -eq 1 ]; then
+  echo "Resumen: $COUNT_UPDATED actualizados · $COUNT_ADDED nuevos · $COUNT_TO_MERGE para combinar a mano."
+  if [ "$COUNT_TO_MERGE" -gt 0 ]; then echo "Pasá a tu archivo lo que te sirva de cada .new y después borrá el .new."; fi
+fi
 [ "$IS_STACK_PENDING" -eq 1 ] && echo "Pendiente: completá docs/standards/stack.md (a mano o con la skill std-stack-setup)."
 echo "Listo. Revisá los archivos copiados y commitealos en el proyecto si corresponde."

@@ -181,13 +181,28 @@ function Invoke-Installation([string]$TargetFolder, [string]$StackName, [string[
   }
 }
 
+function Invoke-Update([string]$TargetFolder) {
+  Write-Host ""
+  Write-Host "SIMULACIÓN: esto es lo que se actualizaría."
+  try {
+    & $Installer -Target $TargetFolder -Update
+    Write-Host ""
+    $Confirmation = Read-Answer "¿Actualizar ahora? (s/N)" "N"
+    if ($Confirmation -notmatch '^(s|si|sí)$') { Write-Host "No se actualizó nada."; return }
+    & $Installer -Target $TargetFolder -Update -Apply
+    Write-Host ""
+    Write-Host "Siguiente paso: revisá los cambios con 'git diff' en el proyecto y commitealos."
+  } catch { Write-Host "  $($_.Exception.Message)" }
+}
+
 while ($true) {
   Show-Title "instalador"
   Write-Host "  1. Instalar todas las skills y las reglas de las herramientas que elijas"
   Write-Host "  2. Instalar eligiendo skills y herramientas"
   Write-Host "  3. Adoptar el estándar en un proyecto ya creado (no pisa nada, deja el informe)"
-  Write-Host "  4. Ver qué hace cada skill"
-  Write-Host "  5. Ver los perfiles de stack"
+  Write-Host "  4. Actualizar un proyecto que ya tiene el kit (conserva lo que modificaste)"
+  Write-Host "  5. Ver qué hace cada skill"
+  Write-Host "  6. Ver los perfiles de stack"
   Write-Host "  0. Salir"
   switch (Read-Answer "Opción" "1") {
     "1" { $Folder = Read-TargetFolder; $StackName = Read-StackChoice; $Tools = Read-ToolsChoice; Invoke-Installation $Folder $StackName @("all") $Tools $false }
@@ -196,8 +211,9 @@ while ($true) {
       Invoke-Installation $Folder $StackName $Skills $Tools $false
     }
     "3" { $Folder = Read-TargetFolder; $StackName = Read-StackChoice; $Tools = Read-ToolsChoice; Invoke-Installation $Folder $StackName @("all") $Tools $true }
-    "4" { Show-Skills }
-    "5" { Show-Stacks }
+    "4" { $Folder = Read-TargetFolder; Invoke-Update $Folder }
+    "5" { Show-Skills }
+    "6" { Show-Stacks }
     { $_ -in @("0", "q", "salir") } { Write-Host "Listo."; exit 0 }
     default { Write-Host "  Opción no válida." }
   }

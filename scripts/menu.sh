@@ -6,7 +6,7 @@ set -eu
 
 KIT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 INSTALLER="$KIT_DIR/scripts/install.sh"
-KIT_VERSION=$(cat "$KIT_DIR/VERSION" 2>/dev/null || echo "?")
+KIT_VERSION=$(tr -d '\r\n' < "$KIT_DIR/VERSION" 2>/dev/null || echo "?")
 MENU_IDES="vscode cursor windsurf jetbrains"
 MENU_AIS="claude codex antigravity copilot gemini cline"
 
@@ -190,13 +190,29 @@ run_installation() {  # $1 = opciones extra (p. ej. --adopt)
   esac
 }
 
+run_update() {
+  echo ""
+  echo "SIMULACIÓN: esto es lo que se actualizaría."
+  sh "$INSTALLER" --target "$TARGET_DIR" --update || return 0
+  echo ""
+  ask "¿Actualizar ahora? (s/N)" "N"
+  case "$ANSWER" in
+    s|S|si|SI|sí|Sí)
+      sh "$INSTALLER" --target "$TARGET_DIR" --update --apply || return 0
+      echo ""
+      echo "Siguiente paso: revisá los cambios con 'git diff' en el proyecto y commitealos." ;;
+    *) echo "No se actualizó nada." ;;
+  esac
+}
+
 while :; do
   print_title "instalador"
   echo "  1. Instalar todas las skills y las reglas de las herramientas que elijas"
   echo "  2. Instalar eligiendo skills y herramientas"
   echo "  3. Adoptar el estándar en un proyecto ya creado (no pisa nada, deja el informe)"
-  echo "  4. Ver qué hace cada skill"
-  echo "  5. Ver los perfiles de stack"
+  echo "  4. Actualizar un proyecto que ya tiene el kit (conserva lo que modificaste)"
+  echo "  5. Ver qué hace cada skill"
+  echo "  6. Ver los perfiles de stack"
   echo "  0. Salir"
   ask "Opción" "1"
   SELECTED_SKILLS="all"; SELECTED_TOOLS="all"; STACK_OPTION=""
@@ -204,8 +220,9 @@ while :; do
     1) ask_target; ask_stack; ask_tools; run_installation "" ;;
     2) ask_target; ask_stack; ask_skills; ask_tools; run_installation "" ;;
     3) ask_target; ask_stack; ask_tools; run_installation "--adopt" ;;
-    4) show_skills ;;
-    5) show_stacks ;;
+    4) ask_target; run_update ;;
+    5) show_skills ;;
+    6) show_stacks ;;
     0|q|salir) echo "Listo."; exit 0 ;;
     *) echo "  Opción no válida." ;;
   esac

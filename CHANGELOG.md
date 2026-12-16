@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.4.0 — 2026-12-15
+
+**Actualizar un proyecto sin perder cambios: `--update` / `-Update`**
+- Actualiza lo que el proyecto no modificó. Lo modificado no se toca: si el kit también lo cambió, deja la versión nueva al lado, en `.new`.
+- No repone lo que el proyecto borró, no borra lo que el kit dejó de traer (avisa) y no toca `stack.md` ni `docs/`.
+- **Manifiesto** `docs/standards/.kit-manifest`: versión del kit, herramientas, skills, perfil y huella de cada archivo. Lo escribe cada instalación y se commitea con el proyecto. La huella ignora los fines de línea.
+- **Proyectos anteriores a la 1.4.0**, sin manifiesto: se detecta lo instalado y se compara con las huellas de las versiones publicadas (`scripts/lib/known_hashes.txt`).
+- Menú: opción nueva **4. Actualizar**. Ver las skills pasa a la 5, y ver los perfiles, a la 6.
+
+**Base de la documentación del proyecto**
+- Plantillas nuevas en `templates/docs/`: `context.md`, `business_rules.md`, `plan.md` y `changelog.md`, junto a `current_stage.md`. Se crean en `docs/` si faltan y nunca se pisan.
+
+**Tests de los instaladores**
+- `tests/install_test.sh` y `tests/install_test.ps1`, sin dependencias. El de PowerShell comprueba también que los dos instaladores escriben el mismo manifiesto.
+- GitHub Actions (`.github/workflows/tests.yml`): Linux, macOS y Windows, con PowerShell 5.1 y 7.
+
+**Instaladores**
+- La copia y el manifiesto pasan a `scripts/lib/`.
+- `install.sh`: una opción sin su valor (`--target` solo) da un error claro.
+
 ## 1.3.1 — 2026-12-15
 
 **Correcciones de los instaladores (sh y PowerShell)**

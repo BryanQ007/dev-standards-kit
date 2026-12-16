@@ -31,11 +31,13 @@ dev-standards-kit/
 ├─ rules/            un puente por herramienta: resumen corto que apunta a docs/standards/
 │  ├─ agents/AGENTS.md · claude/CLAUDE.md · gemini/GEMINI.md
 │  ├─ cursor/rules/*.mdc · copilot/… · windsurf/rules/*.md · cline/*.md
-├─ templates/        current_stage.md (estado actual, se instala siempre) · adoption_report.md (la deja --adopt)
+├─ templates/        docs/ (context, business_rules, plan, changelog, current_stage) · adoption_report.md (la deja --adopt)
 ├─ install.sh · install.ps1 · install.cmd   ★ abren el menú de instalación (Tutorial 0)
+├─ tests/            tests de los instaladores (sh y PowerShell); GitHub Actions los corre en cada push a main y cada PR
 └─ scripts/
    ├─ menu.sh · menu.ps1               el menú: pregunta, muestra la simulación y confirma
-   └─ install.sh · install.ps1         instaladores sin menú (simulación por defecto; --adopt, --skills)
+   ├─ install.sh · install.ps1         instaladores sin menú (simulación por defecto; --adopt, --update, --skills)
+   └─ lib/                             copia de archivos y manifiesto, compartidos por los instaladores
 ```
 
 Las normas existen **una sola vez**, en `docs/standards/`. Los archivos de cada herramienta no las copian: resumen lo indispensable y apuntan ahí.
@@ -130,15 +132,40 @@ rm -rf /tmp/dev-standards-kit
 mi-proyecto/
 ├─ docs/standards/            normas + stack.md
 ├─ docs/standards/skills/     procedimientos
-├─ docs/current_stage.md      estado actual (se crea si falta; lo completa el proyecto)
+├─ docs/standards/.kit-manifest   versión del kit y huella de cada archivo (lo usa --update; se commitea)
+├─ docs/                      context, business_rules, plan, changelog y current_stage (se crean si faltan)
 ├─ docs/adoption_report.md    (solo en modo adopción)
 └─ AGENTS.md, .cursor/rules/, .github/…   (solo las herramientas elegidas)
 ```
 
-Para actualizar esas copias con una versión nueva del kit, corré el instalador otra vez con `--force`:
-- **las normas, las skills y las reglas** que cambiaron se reemplazan, y la copia anterior queda en `.bak` (`.bak.1`, `.bak.2`… si ya había uno);
-- **`docs/standards/stack.md` no se toca**, salvo que pidas un perfil con `--stack`;
-- **`docs/current_stage.md` no se toca nunca.**
+### Actualizar un proyecto a una versión nueva del kit
+
+1. Traé la versión nueva del kit y commiteá lo que tengas pendiente en el proyecto.
+2. Simulá y después actualizá (o usá la opción 4 del menú):
+   ```bash
+   sh scripts/install.sh --target ../mi-proyecto --update             # simulación
+   sh scripts/install.sh --target ../mi-proyecto --update --apply     # actualiza
+   # PowerShell: .\scripts\install.ps1 -Target ..\mi-proyecto -Update -Apply
+   ```
+3. Si quedó algún archivo `.new`, pasá a tu archivo lo que te sirva y borrá el `.new`.
+4. Revisá con `git diff` y commiteá, incluido `docs/standards/.kit-manifest`.
+
+Qué hace con cada archivo:
+
+| Situación | Qué hace `--update` |
+|---|---|
+| No lo modificaste | Lo actualiza |
+| Lo modificaste y el kit también lo cambió | No lo toca. Deja la versión del kit al lado, en `.new` |
+| Lo modificaste y el kit no lo cambió | Nada |
+| Lo borraste | No lo repone |
+| Es nuevo en el kit | Lo agrega |
+| Ya no está en el kit | Avisa; no lo borra |
+| `stack.md` | No lo toca. Avisa si cambió la plantilla o el perfil |
+| `docs/` (plan, changelog, estado actual…) | No lo toca. Avisa si falta alguno |
+
+- **Usa las herramientas y las skills ya instaladas.** Para sumar otra, instalala sin `--update` (`--tools cursor --apply`): queda anotada para la próxima.
+- **Proyectos instalados antes de la 1.4.0:** no tienen manifiesto. La primera vez se detecta lo instalado y cada archivo se compara con las versiones publicadas del kit.
+- **`--force`** reemplaza también lo que modificaste, con respaldo `.bak` (`.bak.1`, `.bak.2`…). Conserva `docs/`, y `stack.md` salvo que pidas un perfil con `--stack`.
 
 ---
 
@@ -163,13 +190,14 @@ Es la forma más simple: un menú en la consola pregunta qué instalar.
 3. Elegí una opción:
    ```text
    ==================================================
-     dev-standards-kit 1.3.1 · instalador
+     dev-standards-kit 1.4.0 · instalador
    ==================================================
      1. Instalar todas las skills y las reglas de las herramientas que elijas
      2. Instalar eligiendo skills y herramientas
      3. Adoptar el estándar en un proyecto ya creado (no pisa nada, deja el informe)
-     4. Ver qué hace cada skill
-     5. Ver los perfiles de stack
+     4. Actualizar un proyecto que ya tiene el kit (conserva lo que modificaste)
+     5. Ver qué hace cada skill
+     6. Ver los perfiles de stack
      0. Salir
    ```
 4. Respondé lo que pide:
@@ -206,12 +234,12 @@ Sin menú, para scripts o CI, se usan los instaladores de `scripts/` con opcione
    ```
    - Para instalar solo algunas herramientas, agregá `--tools agents,cursor` (PowerShell: `-Tools agents,cursor`). Las opciones son `claude`, `agents`, `cursor`, `copilot`, `windsurf`, `cline` y `gemini`; por defecto se instalan todas, y `none` no instala ninguna. Un nombre que no existe da error y no copia nada.
    - **Siempre se instalan:** las normas, en `docs/standards/`, y los procedimientos, en `docs/standards/skills/`.
-   - **Si un archivo ya existe**, no se toca: el instalador avisa, para que lo combines a mano. Con `--force` (`-Force`) se reemplaza, dejando un respaldo `.bak`. `stack.md` y `current_stage.md` no se reemplazan ([detalle](#qué-queda-en-tu-proyecto-con-cualquier-forma)).
+   - **Si un archivo ya existe**, no se toca: el instalador avisa, para que lo combines a mano. Si viene de una versión anterior del kit, usá [`--update`](#actualizar-un-proyecto-a-una-versión-nueva-del-kit). Con `--force` (`-Force`) se reemplaza, dejando un respaldo `.bak`. `stack.md` y la base de `docs/` no se reemplazan.
 5. Si no usaste un perfil, completá `docs/standards/stack.md` (ver [Tutorial 3](#tutorial-3--declarar-el-stack)).
-6. Creá la base de la documentación del proyecto en `docs/`:
+6. Completá la base de la documentación, que el instalador dejó en `docs/`:
    - `context.md`: qué es el producto y qué entra en la etapa activa;
    - `business_rules.md`: las reglas `RN-xx`;
-   - `plan.md` y `changelog.md`: el seguimiento. `current_stage.md` ya lo dejó el instalador, para completar ([Tutorial 4](#tutorial-4--trabajar-por-hitos)).
+   - `plan.md`, `changelog.md` y `current_stage.md`: el seguimiento ([Tutorial 4](#tutorial-4--trabajar-por-hitos)).
 7. Revisá lo copiado con `git diff` y commitealo en el proyecto.
 
 ---
@@ -451,7 +479,7 @@ Después, según la herramienta:
 - **El menú** solo pregunta y llama a los instaladores. Siempre muestra primero la simulación, y nada se copia sin una `s` explícita. `install.cmd` usa `-ExecutionPolicy Bypass` solo para ese proceso, sin cambiar la configuración del equipo.
 - **Los instaladores** solo copian archivos del kit al proyecto indicado:
   - sin red, sin privilegios, y no ejecutan lo que copian;
-  - arrancan en **simulación** y no sobrescriben sin `--force`; si lo hacen, dejan un `.bak` que no pisa a los anteriores;
+  - arrancan en **simulación** y `--update` solo reemplaza lo que el proyecto no modificó; `--force` reemplaza con respaldo `.bak`;
   - validan el nombre del perfil, así que no pueden leer fuera del kit.
 - **Sin secretos ni datos:** el kit no contiene credenciales, URLs privadas ni datos personales. `stack.md` lleva nombres de tecnologías y comandos, **nunca** valores de variables de entorno.
 - **Lo externo se instala aparte:** la skill `security-audit` no viene en el kit ni la instalan los instaladores (Tutorial 5.2).
@@ -462,9 +490,10 @@ Después, según la herramienta:
 ## Actualizar y personalizar el kit
 
 1. Editá `standards/`. Si cambia algo indispensable, también el resumen de `rules/`. Para un stack nuevo, agregá un perfil en `profiles/`.
-2. Subí la versión en `VERSION` y anotá el cambio en `CHANGELOG.md`.
-3. Reinstalá en cada proyecto con `--force` (deja respaldo y conserva `stack.md`), o copiá solo lo que cambió.
-4. Para comparar un proyecto con el kit:
+2. Si tocaste los instaladores, corré los tests: `sh tests/install_test.sh` y `.\tests\install_test.ps1`.
+3. Subí la versión en `VERSION` y anotá el cambio en `CHANGELOG.md`.
+4. Actualizá cada proyecto con [`--update`](#actualizar-un-proyecto-a-una-versión-nueva-del-kit).
+5. Para comparar un proyecto con el kit:
    ```bash
    diff -r dev-standards-kit/standards mi-proyecto/docs/standards
    ```
