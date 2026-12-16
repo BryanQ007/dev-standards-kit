@@ -11,6 +11,7 @@ Punto de entrada **único y neutral**. Son archivos Markdown planos: los lee cua
 | Área | Archivo | Leer cuando… |
 |---|---|---|
 | **Stack del proyecto** | [stack.md](stack.md) | **siempre primero**: tecnologías de front y back, carpetas, comandos y equivalencias de cada patrón |
+| **Nivel de exigencia** | [levels.md](levels.md) | se arma el proyecto, se planifica un hito o se quiere saber qué se puede posponer |
 | Arquitectura | [architecture.md](architecture.md) | se arma un proyecto nuevo o se agrega un módulo o una integración |
 | Frontend | [frontend.md](frontend.md) | se crean o modifican componentes, páginas, hooks, tipos o services del frontend |
 | Responsive | [responsive.md](responsive.md) | se toca cualquier pantalla, layout o componente visual |
@@ -24,6 +25,8 @@ Punto de entrada **único y neutral**. Son archivos Markdown planos: los lee cua
 | Proceso de trabajo | [workflow.md](workflow.md) | se planifica, se cierra un hito o se hace un commit |
 
 ## Reglas transversales (aplican siempre)
+
+Valen para todos los niveles. El **nivel** del proyecto (`stack.md §1`; sin declarar, `producción`) ajusta solo lo que dice la tabla de [levels.md §2](levels.md): tests, documentos previos, rutinas y tamaño de los hitos.
 
 1. **Ningún archivo de código supera 200 líneas.** Al acercarse a 150, se modulariza.
 2. **Una responsabilidad por archivo, clase o componente.**
@@ -48,7 +51,7 @@ Punto de entrada **único y neutral**. Son archivos Markdown planos: los lee cua
 
 ## Reglas de trabajo por hito (resumen)
 
-- **Un hito = un commit = máx. 8 archivos:** hasta **5 de trabajo** + **3 de seguimiento** (plan, changelog, estado actual).
+- **Un hito = un commit = máx. 8 archivos:** hasta **5 de trabajo** + **3 de seguimiento** (plan, changelog, estado actual). En un `prototipo`, hasta 10 de trabajo.
 - **La documentación no cuenta para el límite y va siempre en el mismo commit:** reglas, modelo de datos, arquitectura, flujos, specs y normas. Los 5 de trabajo son código, tests, migraciones, SQL y configuración.
 - Si un hito necesita más de 5 archivos de trabajo, se parte **antes** de empezar.
 - Un solo hito por vez en el árbol de trabajo, con un identificador que no exista en el plan.

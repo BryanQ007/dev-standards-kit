@@ -16,6 +16,7 @@
 #                                                                       # deja docs/adoption_report.md y los pasos
 #   sh scripts/install.sh --target ../mi-proyecto --skills std-milestone,std-code-review --apply
 #   sh scripts/install.sh --list-skills                                 # skills disponibles
+#   sh scripts/install.sh --target ../mi-proyecto --tools none --ci --apply   # pre-commit y GitHub Actions (no los activa)
 #   sh scripts/install.sh --target ../mi-proyecto --update --apply       # trae la versión nueva del kit: actualiza lo que
 #                                                                       # el proyecto no modificó y deja lo demás en .new
 # Menú interactivo: sh install.sh (en la raíz del kit).
@@ -33,6 +34,7 @@ IS_FORCE=0
 IS_PERSONAL_SKILLS=0
 IS_ADOPT=0
 IS_UPDATE=0
+IS_CI=0
 IS_CHOICE_GIVEN=0
 KIT_VERSION=$(tr -d '\r\n' < "$KIT_DIR/VERSION")
 AVAILABLE_TOOLS="claude cursor copilot windsurf cline agents gemini"
@@ -41,7 +43,7 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --target|--tools|--skills|--stack) [ $# -ge 2 ] || { echo "Falta el valor de $1." >&2; exit 2; } ;;
   esac
-  case "$1" in --tools|--skills|--stack) IS_CHOICE_GIVEN=1 ;; esac
+  case "$1" in --tools|--skills|--stack|--ci) IS_CHOICE_GIVEN=1 ;; esac
   case "$1" in
     --target) TARGET_DIR="$2"; shift 2 ;;
     --tools) SELECTED_TOOLS="$2"; shift 2 ;;
@@ -58,7 +60,8 @@ while [ $# -gt 0 ]; do
     --personal-skills) IS_PERSONAL_SKILLS=1; shift ;;
     --adopt) IS_ADOPT=1; shift ;;
     --update) IS_UPDATE=1; shift ;;
-    -h|--help) sed -n '2,23p' "$0"; exit 0 ;;
+    --ci) IS_CI=1; shift ;;
+    -h|--help) sed -n '2,24p' "$0"; exit 0 ;;
     *) echo "Opción desconocida: $1" >&2; exit 2 ;;
   esac
 done
@@ -68,7 +71,7 @@ if [ "$IS_ADOPT" -eq 1 ] && [ "$IS_FORCE" -eq 1 ]; then
 fi
 
 if [ "$IS_UPDATE" -eq 1 ] && [ $((IS_ADOPT + IS_FORCE + IS_PERSONAL_SKILLS + IS_CHOICE_GIVEN)) -gt 0 ]; then
-  echo "--update usa lo que el proyecto ya tiene instalado: no se combina con --tools, --skills, --stack, --force, --adopt ni --personal-skills." >&2
+  echo "--update usa lo que el proyecto ya tiene instalado: no se combina con --tools, --skills, --stack, --ci, --force, --adopt ni --personal-skills." >&2
   echo "Para sumar una herramienta o una skill, instalala sin --update." >&2; exit 2
 fi
 
@@ -186,6 +189,9 @@ if is_tool_selected gemini; then
   copy_kit_file "rules/gemini/GEMINI.md" "$TARGET_DIR/GEMINI.md"
   is_tool_selected agents || echo "  ! GEMINI.md apunta a AGENTS.md: instalá también 'agents'."
 fi
+
+find_entry_hash "$OLD_ENTRIES" ".githooks/check_files.sh"
+if [ "$IS_CI" -eq 1 ] || { [ "$IS_UPDATE" -eq 1 ] && [ -n "$FOUND_HASH" ]; }; then copy_automatic_checks; fi
 
 if [ "$IS_ADOPT" -eq 1 ]; then
   echo "Adopción en un proyecto existente"

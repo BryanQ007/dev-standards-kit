@@ -18,10 +18,10 @@ Las normas están en **`docs/standards/`** (empezando por `README.md` y `stack.m
 
 ## Procedimiento
 
-1. **Stack** (`std-stack-setup`): detectar tecnologías, versiones, carpetas y comandos reales, y completar o corregir `docs/standards/stack.md`. Probar que los comandos de verificación corren.
+1. **Stack** (`std-stack-setup`): detectar tecnologías, versiones, carpetas y comandos reales, y completar o corregir `docs/standards/stack.md`. Probar que los comandos de verificación corren. Confirmar con la persona el **nivel de exigencia** (`levels.md`): se audita contra ese nivel, o contra el nuevo si el proyecto va a subir de nivel.
 2. **Línea base**, todo solo lectura:
    - correr lint, tipos y tests;
-   - contar archivos de más de 200 líneas;
+   - contar archivos de más de 200 líneas (`sh .githooks/check_files.sh`, si se instaló con `--ci`);
    - correr la rutina de dependencias (`std-dependency-audit`);
    - si la persona la tiene instalada, la auditoría de seguridad (`security.md §7`).
 
@@ -50,10 +50,11 @@ Las normas están en **`docs/standards/`** (empezando por `README.md` y `stack.m
 6. **Plan de adaptación por hitos**, que se agrega a `docs/plan.md` como una fase propia, con hitos de ≤ 5 archivos de trabajo. El orden recomendado:
    1. **Urgente:** secretos, datos personales, dependencias comprometidas o vulnerables.
    2. **Red de seguridad:** comandos de verificación que corren, tests de lo que se va a tocar, tabla de control de versión de la base y su consulta.
-   3. **Proceso:** `docs/` mínimo (estado actual, plan, changelog, reglas), pnpm y lockfiles.
-   4. **Base de datos:** normalización y estados, con migraciones nuevas que mueven los datos sin perderlos (bajas lógicas e historial).
-   5. **Capas y frontend:** de a un módulo por vez, empezando por el que más cambia.
-   6. **Lo cosmético:** nombres, tamaño de archivos y estilos, cuando se toca cada archivo por otro motivo.
+   3. **Controles automáticos** (`--ci` del kit): pre-commit y CI, con lo heredado anotado en `.githooks/exceptions.txt`. Se borra cada excepción al corregirla.
+   4. **Proceso:** `docs/` mínimo (estado actual, plan, changelog, reglas), pnpm y lockfiles.
+   5. **Base de datos:** normalización y estados, con migraciones nuevas que mueven los datos sin perderlos (bajas lógicas e historial).
+   6. **Capas y frontend:** de a un módulo por vez, empezando por el que más cambia.
+   7. **Lo cosmético:** nombres, tamaño de archivos y estilos, cuando se toca cada archivo por otro motivo.
 7. **Rutinas:** dejar anotadas en el plan, o en el estado actual, las rutinas que siguen después de la adopción:
    - dependencias semanal (`std-dependency-audit`);
    - auditoría de seguridad antes de cada publicación;

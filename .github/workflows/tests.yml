@@ -1,4 +1,4 @@
-name: Tests de los instaladores
+name: Tests del kit
 on:
   push:
     branches: [main]
@@ -15,6 +15,8 @@ jobs:
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
       - run: sh tests/install_test.sh
+        shell: bash
+      - run: sh tests/checks_test.sh
         shell: bash
   powershell:
     runs-on: windows-latest

@@ -14,6 +14,8 @@ Este archivo solo conecta Claude Code con las normas del proyecto. **La fuente d
 
 Si `stack.md` tiene marcadores `<…>`, completarlo primero con la skill `std-stack-setup`.
 
+El nivel de exigencia está en `stack.md §1` (sin declarar, `producción`). [docs/standards/levels.md](docs/standards/levels.md) dice qué se ajusta en `prototipo` e `interno`. Nunca bajarlo por cuenta propia.
+
 Según el área que se toque, leer además (o usar la skill correspondiente):
 - Frontend: [docs/standards/frontend.md](docs/standards/frontend.md) · skill `std-frontend-component`
 - Responsive: [docs/standards/responsive.md](docs/standards/responsive.md) · skill `std-responsive`

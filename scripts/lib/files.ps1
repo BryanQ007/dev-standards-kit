@@ -116,3 +116,24 @@ function Copy-ProjectDocs {  # base de la documentación: se crea si falta; -Upd
     elseif (-not (Test-Path $ProjectDocument)) { Write-Output "  · falta docs\$($_.Name): hay una plantilla en templates\docs\ del kit" }
   }
 }
+
+function Copy-AutomaticChecks {  # pre-commit y GitHub Actions: se copian, no se activan. -Update solo toca los scripts
+  Write-Output "Controles automáticos -> .githooks\ y .github\workflows\checks.yml"
+  foreach ($HookFile in ".gitattributes", "pre-commit", "check_files.sh") {
+    Copy-KitFile "templates\githooks\$HookFile" (Join-Path $TargetDir ".githooks\$HookFile")
+  }
+  if ($Update) { return }
+  Copy-ProjectFile "templates\githooks\exceptions.txt" (Join-Path $TargetDir ".githooks\exceptions.txt")
+  $StackName = if ($Stack -ne "") { $Stack } else { $Previous.Stack }
+  $CiTemplate = "templates\ci\$StackName.yml"
+  if (-not (Test-Path (Join-Path $KitDir $CiTemplate))) { $CiTemplate = "templates\ci\generic.yml" }
+  Copy-ProjectFile $CiTemplate (Join-Path $TargetDir ".github\workflows\checks.yml")
+  Write-Output @"
+Para activar los controles, en el proyecto:
+  1. Probalos (en Git Bash):    sh .githooks/check_files.sh
+     Lo heredado que no se corrige ahora se anota, con su motivo, en .githooks\exceptions.txt.
+  2. Hacé ejecutable el hook:   git add --chmod=+x .githooks/pre-commit
+  3. Activalo (cada persona, una vez por clon):   git config core.hooksPath .githooks
+  4. Ajustá .github\workflows\checks.yml a tus carpetas y comandos: corre al subirlo a GitHub.
+"@
+}

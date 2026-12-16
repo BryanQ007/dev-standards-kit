@@ -11,6 +11,7 @@ La fuente de verdad son las normas de `docs/standards/` (empezar por `docs/stand
 - Tests: unitario con fakes de la misma firma + integración; solo datos sintéticos.
 - Integraciones detrás de un puerto: sin proveedor, "no configurado"; nunca un éxito simulado (`docs/standards/architecture.md §7`).
 - Un hito = máx. 5 archivos de trabajo + 3 de seguimiento. La documentación de `docs/` va en el mismo commit y no cuenta (`docs/standards/workflow.md`).
+- **Nivel de exigencia** (`stack.md §1`; sin declarar, `producción`): `docs/standards/levels.md` dice qué se ajusta. Lo pospuesto se anota en `docs/plan.md`. Nunca bajar el nivel por cuenta propia.
 - Procedimientos paso a paso (hito, componente, módulo, migración, flujo, revisión): `docs/standards/skills/<procedimiento>/SKILL.md`, para cualquier herramienta.
 - Dependencias: **pnpm** (nunca npm/npx), lockfile versionado, ninguna versión con menos de N días publicada; rutina `std-dependency-audit` con auditoría y búsqueda de compromisos (`security.md §8`).
 - Proyecto ya existente: auditarlo y adaptarlo por hitos con el procedimiento `std-project-adoption`.

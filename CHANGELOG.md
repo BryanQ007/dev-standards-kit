@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.5.0 — 2026-12-15
+
+**Niveles de exigencia: `prototipo`, `interno` y `producción`**
+- Norma nueva `standards/levels.md`: qué se ajusta en cada nivel (tests, documentos previos, rutinas, tamaño de los hitos), qué no se ajusta nunca y cómo se sube de nivel.
+- Se declara en `stack.md §1`. **Sin declarar, vale `producción`**: un proyecto que ya usa el kit sigue igual.
+- Al día: las reglas de cada herramienta, las skills de stack, hitos, revisión, adopción y dependencias, y las plantillas del plan y del informe.
+
+**Controles automáticos, opcionales: `--ci` / `-Ci`**
+- `.githooks/check_files.sh`, para el pre-commit y CI: 200 líneas por archivo, `.env`, claves, `package-lock.json` y secretos con formato conocido. Excepciones con motivo en `.githooks/exceptions.txt`.
+- `.github/workflows/checks.yml`: una plantilla por perfil y una genérica. Acciones fijadas por SHA, permisos de solo lectura y auditoría semanal de dependencias.
+- Se copian, no se activan: los pasos los muestra el instalador y están en el Tutorial 8. `--update` actualiza los scripts y no toca el workflow ni las excepciones.
+- El menú lo pregunta en las opciones 1, 2 y 3. Por defecto, no.
+- Los perfiles citaban `scripts/check_max_lines.py`, que el kit nunca trajo: ahora apuntan a `check_files.sh`.
+
+**Tests:** `tests/checks_test.sh`, y casos de `--ci` en los dos tests de los instaladores.
+
 ## 1.4.0 — 2026-12-15
 
 **Actualizar un proyecto sin perder cambios: `--update` / `-Update`**

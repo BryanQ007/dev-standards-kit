@@ -129,3 +129,24 @@ copy_project_docs() {  # base de la documentación: se crea si falta; --update s
     fi
   done
 }
+
+copy_automatic_checks() {  # pre-commit y GitHub Actions: se copian, no se activan. --update solo toca los scripts
+  echo "Controles automáticos -> .githooks/ y .github/workflows/checks.yml"
+  for hook_file in .gitattributes pre-commit check_files.sh; do
+    copy_kit_file "templates/githooks/$hook_file" "$TARGET_DIR/.githooks/$hook_file"
+  done
+  [ "$IS_UPDATE" -eq 1 ] && return 0
+  if [ -f "$TARGET_DIR/.githooks/pre-commit" ] && [ "$IS_APPLY" -eq 1 ]; then chmod +x "$TARGET_DIR/.githooks/pre-commit"; fi
+  copy_project_file "templates/githooks/exceptions.txt" "$TARGET_DIR/.githooks/exceptions.txt"
+  ci_template="templates/ci/${SELECTED_STACK:-$OLD_STACK}.yml"
+  [ -f "$KIT_DIR/$ci_template" ] || ci_template="templates/ci/generic.yml"
+  copy_project_file "$ci_template" "$TARGET_DIR/.github/workflows/checks.yml"
+  cat <<'CHECKS_STEPS'
+Para activar los controles, en el proyecto:
+  1. Probalos:                  sh .githooks/check_files.sh
+     Lo heredado que no se corrige ahora se anota, con su motivo, en .githooks/exceptions.txt.
+  2. Hacé ejecutable el hook:   git add --chmod=+x .githooks/pre-commit
+  3. Activalo (cada persona, una vez por clon):   git config core.hooksPath .githooks
+  4. Ajustá .github/workflows/checks.yml a tus carpetas y comandos: corre al subirlo a GitHub.
+CHECKS_STEPS
+}

@@ -1,0 +1,5 @@
+# Excepciones de check_files.sh. Una por línea: <control> <ruta desde la raíz>. La ruta acepta *.
+# Controles: lines (largo del archivo) · file (archivo prohibido) · secret (parece un secreto y no lo es).
+# Anotá el motivo en un comentario arriba. Ejemplo:
+#   # Heredado: se parte cuando se toque (docs/adoption_report.md)
+#   lines backend/app/legacy/*.py

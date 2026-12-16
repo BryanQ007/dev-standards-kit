@@ -1,5 +1,7 @@
 # Proceso de trabajo
 
+> Es el proceso del nivel `producción`. Lo que se ajusta en `prototipo` e `interno` está en [levels.md §2](levels.md).
+
 ## 1. Spec-Driven Development
 
 Primero la especificación, después el código. Ni una persona ni una IA implementan reglas de negocio que no estén documentadas.
@@ -91,6 +93,8 @@ Si algo no se puede probar a mano todavía (p. ej. falta una herramienta de desa
 | Dependencias | si cambiaron: antigüedad mínima, auditoría y lockfile ([security.md §8](security.md)); antes de desplegar, la rutina completa |
 
 Si algo falla, se informa con la salida y el hito no se da por hecho.
+
+**Controles automáticos** (se instalan con `--ci`): el pre-commit y CI corren `.githooks/check_files.sh` (200 líneas, archivos prohibidos, secretos con formato conocido), y CI suma formato, lint, tipos y tests unitarios. Son un piso, no reemplazan la verificación del hito. El pre-commit no se saltea con `--no-verify`: una excepción se anota con su motivo en `.githooks/exceptions.txt`.
 
 ## 5. Checklists
 

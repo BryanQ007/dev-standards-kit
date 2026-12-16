@@ -158,15 +158,18 @@ function Read-ToolsChoice {
 }
 
 function Invoke-Installation([string]$TargetFolder, [string]$StackName, [string[]]$Skills, [string[]]$Tools, [bool]$IsAdopt) {
+  $WantsChecks = (Read-Answer "¿Agregar los controles automáticos: pre-commit y GitHub Actions? (s/N)" "N") -match '^(s|si|sí)$'
   Show-Title "resumen"
   Write-Host "  Proyecto:     $TargetFolder"
   Write-Host ("  Stack:        " + $(if ($StackName -ne "") { $StackName } else { "plantilla en blanco" }))
   Write-Host ("  Skills:       " + ($Skills -join ","))
   Write-Host ("  Herramientas: " + ($Tools -join ","))
+  Write-Host ("  Controles:    " + $(if ($WantsChecks) { "pre-commit y GitHub Actions" } else { "sin controles automáticos" }))
   if ($IsAdopt) { Write-Host "  Modo:         adopción (no pisa nada)" }
   $InstallerArguments = @{ Target = $TargetFolder; Skills = $Skills; Tools = $Tools }
   if ($StackName -ne "") { $InstallerArguments.Stack = $StackName }
   if ($IsAdopt) { $InstallerArguments.Adopt = $true }
+  if ($WantsChecks) { $InstallerArguments.Ci = $true }
   Write-Host ""
   Write-Host "SIMULACIÓN: esto es lo que se copiaría."
   & $Installer @InstallerArguments

@@ -2,7 +2,7 @@
 
 > Lo completa el procedimiento `docs/standards/skills/std-project-adoption/SKILL.md` (o una persona, siguiéndolo).
 > La auditoría es **solo lectura**: este informe no cambia nada del proyecto.
-> Fecha de la revisión: `AAAA-MM-DD` · versión del kit: `x.y.z` (ver `VERSION` del kit)
+> Fecha de la revisión: `AAAA-MM-DD` · versión del kit: `x.y.z` (ver `VERSION` del kit) · nivel de exigencia auditado: `<nivel>`
 
 ## 1. Urgente
 
@@ -58,10 +58,11 @@ Se agrega a `docs/plan.md` como una fase propia, con hitos de ≤ 5 archivos de 
 
 1. **Urgente.**
 2. **Red de seguridad:** comandos de verificación, tests de lo que se va a tocar, tabla de control de versión de la base.
-3. **Proceso:** `docs/` mínimo y pnpm.
-4. **Base de datos:** normalización y estados, con migraciones nuevas que mueven los datos sin perderlos.
-5. **Capas y frontend:** módulo por módulo.
-6. **Lo cosmético:** al tocar cada archivo por otro motivo.
+3. **Controles automáticos:** pre-commit y CI (`--ci`), con lo heredado en `.githooks/exceptions.txt`.
+4. **Proceso:** `docs/` mínimo y pnpm.
+5. **Base de datos:** normalización y estados, con migraciones nuevas que mueven los datos sin perderlos.
+6. **Capas y frontend:** módulo por módulo.
+7. **Lo cosmético:** al tocar cada archivo por otro motivo.
 
 ## 7. Rutinas desde ahora
 

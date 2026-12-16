@@ -10,7 +10,13 @@
 - [ ] **H1.1** · `<título>` — `<qué incluye y qué reglas RN-xx toca>`
 - [ ] **H1.2** · `<título>` — `<…>`
 
+## Para subir de nivel
+
+Lo que el nivel de exigencia del proyecto (`docs/standards/levels.md`) permite posponer y se pospuso. En `producción` queda vacía.
+
+- [ ] `<qué falta y en qué hito se pospuso>`
+
 ## Rutinas
 
-- [ ] Dependencias, Docker y runtimes: una vez por semana y al empezar cada fase (`std-dependency-audit`).
+- [ ] Dependencias, Docker y runtimes: una vez por semana y al empezar cada fase, o según el nivel (`std-dependency-audit`).
 - [ ] Cumplimiento del estándar: al cerrar cada fase (`std-project-adoption`).

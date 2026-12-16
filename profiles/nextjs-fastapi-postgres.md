@@ -6,6 +6,7 @@
 
 | Capa | Tecnología y versión | Notas |
 |---|---|---|
+| Nivel de exigencia | `producción` | Qué se ajusta en cada nivel: [levels.md](levels.md) |
 | Frontend: framework | Next.js 15 (App Router), React 19 | |
 | Frontend: lenguaje | TypeScript estricto | |
 | Frontend: estilos | Tailwind 3 + `cva` | |
@@ -59,7 +60,7 @@
 | Lint frontend | `pnpm exec eslint <archivos>` |
 | Tipos frontend | `pnpm exec tsc --noEmit -p .` |
 | Lint backend | `docker compose run --rm backend ruff check app tests` |
-| Límite de 200 líneas | `python scripts/check_max_lines.py` (back) · ESLint `max-lines` (front) |
+| Límite de 200 líneas | `sh .githooks/check_files.sh` (se instala con `--ci`) · ESLint `max-lines` (front) |
 | Tests unitarios | `docker compose run --rm backend pytest tests/unit -q` |
 | Integración de un módulo | `docker compose run --rm backend pytest tests/test_<mod>.py -q` |
 | Suite completa | `docker compose run --rm backend pytest` |

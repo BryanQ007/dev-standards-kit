@@ -6,6 +6,7 @@
 
 | Capa | Tecnología y versión | Notas |
 |---|---|---|
+| Nivel de exigencia | `producción` | Qué se ajusta en cada nivel: [levels.md](levels.md) |
 | Frontend: framework | React 18/19 + Vite, React Router | SPA |
 | Frontend: lenguaje | TypeScript estricto | |
 | Frontend: estilos | Tailwind + `cva` (o CSS Modules) | |
@@ -56,6 +57,7 @@
 |---|---|
 | Formato | `pnpm exec prettier --write <archivos>` |
 | Lint | `pnpm exec eslint <archivos>` (regla `max-lines: 200`) |
+| Límite de 200 líneas | `sh .githooks/check_files.sh` (se instala con `--ci`) |
 | Tipos | `pnpm exec tsc --noEmit -p .` |
 | Tests unitarios | `pnpm run test` |
 | Integración de un módulo | `pnpm run test:e2e -- <mod>` |

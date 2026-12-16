@@ -1,6 +1,6 @@
 # Normas de tests
 
-> **Aplica a:** los tests del backend y la verificación de cada hito (backend, base y frontend). El runner, las carpetas y los comandos están en [stack.md](stack.md); los ejemplos usan Python.
+> **Aplica a:** los tests del backend y la verificación de cada hito (backend, base y frontend). El runner, las carpetas y los comandos están en [stack.md](stack.md); los ejemplos usan Python. Qué tests pide cada nivel de exigencia: [levels.md §2](levels.md).
 
 ## 1. Niveles
 

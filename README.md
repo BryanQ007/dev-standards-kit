@@ -17,6 +17,7 @@ dev-standards-kit/
 │  ├─ frontend.md · responsive.md · design-system.md
 │  ├─ backend.md · database.md (normalización, patrón State, versión de la base)
 │  ├─ security.md       secretos, permisos, enlaces públicos, auditoría, cadena de suministro (pnpm)
+│  ├─ levels.md         niveles de exigencia: prototipo, interno, producción
 │  ├─ testing.md · flows.md · naming.md · workflow.md (hitos, documentación, commits)
 ├─ profiles/         stacks listos para usar como stack.md
 │  ├─ nextjs-fastapi-postgres.md · react-vite-nestjs-postgres.md · vue-nuxt-django-postgres.md
@@ -32,11 +33,13 @@ dev-standards-kit/
 │  ├─ agents/AGENTS.md · claude/CLAUDE.md · gemini/GEMINI.md
 │  ├─ cursor/rules/*.mdc · copilot/… · windsurf/rules/*.md · cline/*.md
 ├─ templates/        docs/ (context, business_rules, plan, changelog, current_stage) · adoption_report.md (la deja --adopt)
+│  ├─ githooks/         pre-commit y check_files.sh (los copia --ci)
+│  └─ ci/               GitHub Actions: una plantilla por perfil y una genérica (las copia --ci)
 ├─ install.sh · install.ps1 · install.cmd   ★ abren el menú de instalación (Tutorial 0)
-├─ tests/            tests de los instaladores (sh y PowerShell); GitHub Actions los corre en cada push a main y cada PR
+├─ tests/            tests de los instaladores (sh y PowerShell) y de los controles; GitHub Actions los corre en cada push a main y cada PR
 └─ scripts/
    ├─ menu.sh · menu.ps1               el menú: pregunta, muestra la simulación y confirma
-   ├─ install.sh · install.ps1         instaladores sin menú (simulación por defecto; --adopt, --update, --skills)
+   ├─ install.sh · install.ps1         instaladores sin menú (simulación por defecto; --adopt, --update, --skills, --ci)
    └─ lib/                             copia de archivos y manifiesto, compartidos por los instaladores
 ```
 
@@ -135,6 +138,7 @@ mi-proyecto/
 ├─ docs/standards/.kit-manifest   versión del kit y huella de cada archivo (lo usa --update; se commitea)
 ├─ docs/                      context, business_rules, plan, changelog y current_stage (se crean si faltan)
 ├─ docs/adoption_report.md    (solo en modo adopción)
+├─ .githooks/, .github/workflows/checks.yml   (solo con --ci)
 └─ AGENTS.md, .cursor/rules/, .github/…   (solo las herramientas elegidas)
 ```
 
@@ -160,6 +164,8 @@ Qué hace con cada archivo:
 | Lo borraste | No lo repone |
 | Es nuevo en el kit | Lo agrega |
 | Ya no está en el kit | Avisa; no lo borra |
+| `.githooks/` (scripts) | Como cualquier archivo del kit, si el proyecto lo instaló con `--ci` |
+| `checks.yml` y `exceptions.txt` | No los toca |
 | `stack.md` | No lo toca. Avisa si cambió la plantilla o el perfil |
 | `docs/` (plan, changelog, estado actual…) | No lo toca. Avisa si falta alguno |
 
@@ -190,7 +196,7 @@ Es la forma más simple: un menú en la consola pregunta qué instalar.
 3. Elegí una opción:
    ```text
    ==================================================
-     dev-standards-kit 1.4.0 · instalador
+     dev-standards-kit 1.5.0 · instalador
    ==================================================
      1. Instalar todas las skills y las reglas de las herramientas que elijas
      2. Instalar eligiendo skills y herramientas
@@ -208,7 +214,8 @@ Es la forma más simple: un menú en la consola pregunta qué instalar.
      - **el editor o IDE:** `vscode`, `cursor`, `windsurf` o `jetbrains`. Enter = ninguno. Solo `cursor` y `windsurf` tienen carpeta de reglas propia; `vscode` y `jetbrains` usan lo que elijas en la pregunta del asistente;
      - **el asistente de IA:** `claude`, `codex`, `antigravity`, `copilot`, `gemini` o `cline`. Son sus números separados por espacio (`1 4`), o `ninguna` si no querés reglas de IA. `codex` y `antigravity` leen `AGENTS.md`, así que se instala una sola vez.
 
-     Así solo se crean las carpetas y los archivos que usás: por ejemplo, `.github/` aparece solo con `copilot`. Las normas y los procedimientos se instalan siempre.
+     Así solo se crean las carpetas y los archivos que usás: por ejemplo, `.github/` aparece solo con `copilot` o con los controles automáticos. Las normas y los procedimientos se instalan siempre;
+   - **en las opciones 1, 2 y 3, si agregás los controles automáticos** ([Tutorial 8](#tutorial-8--controles-automáticos-pre-commit-y-github-actions)). Por defecto, no.
 5. El menú muestra un **resumen** y la **simulación** de lo que copiaría. Respondé `s` para instalar, o `N` para salir sin tocar nada.
 6. Revisá lo copiado con `git diff` en el proyecto y seguí con el Tutorial 1 (proyecto nuevo) o el Tutorial 2 (proyecto existente) desde el paso de completar `stack.md`.
 
@@ -283,7 +290,7 @@ Para un proyecto ya creado, el instalador tiene un **modo adopción**:
 
 | Sección | Qué se completa |
 |---|---|
-| 1. Tecnologías | Framework y lenguaje de frontend y backend, base, acceso a datos, migraciones, auth, almacenamiento, contenedores. También **gestor de paquetes (pnpm)**, gestor del backend y **antigüedad mínima** de las versiones |
+| 1. Tecnologías | **Nivel de exigencia** (más abajo). Framework y lenguaje de frontend y backend, base, acceso a datos, migraciones, auth, almacenamiento, contenedores. También **gestor de paquetes (pnpm)**, gestor del backend y **antigüedad mínima** de las versiones |
 | 2. Carpetas | Dónde va cada cosa: UI kit, features, módulos, tema, migraciones, tests |
 | 3. Equivalencias | Cómo se llama cada patrón de las normas en el stack (p. ej. "vista + lógica" = `X.tsx + useX.ts`) |
 | 4. Comandos | Formato, lint, tipos, límite de líneas, tests, SQL de migraciones, **versión de la base**, **auditoría de dependencias** y **fecha de publicación** de un paquete |
@@ -294,6 +301,18 @@ Hay tres formas de completarlo:
 1. **Con un perfil:** `--stack <perfil>` al instalar; después se ajusta lo que difiera.
 2. **Con el procedimiento `std-stack-setup`:** detecta lo que hay en el repo (`package.json`, `pyproject.toml`, `docker-compose`…), pregunta lo que falta y prueba los comandos.
 3. **Con un perfil propio:** copiá `standards/stack.md` a `profiles/<frontend>-<backend>-<base>.md`, completalo y usalo con `--stack` en todos tus proyectos con ese stack.
+
+### El nivel de exigencia
+
+Un prototipo no necesita el proceso de un sistema en producción. El nivel se declara en `stack.md §1`:
+
+| Nivel | Cuándo |
+|---|---|
+| `prototipo` | Validar una idea, con datos sintéticos y sin acceso público |
+| `interno` | Lo usa un grupo conocido, con cuenta y sin datos sensibles |
+| `producción` | Cualquier otro caso, y siempre que haya datos sensibles, acceso público o cobros. Es el valor por defecto |
+
+El nivel ajusta los tests, los documentos previos, las rutinas y el tamaño de los hitos. **No ajusta** los secretos, los datos personales, el filtro por organización, los permisos ni las capas. La tabla completa y cómo subir de nivel están en `levels.md`.
 
 ---
 
@@ -447,6 +466,44 @@ El ejemplo completo está en `database.md §6`.
 
 ---
 
+## Tutorial 8 — Controles automáticos: pre-commit y GitHub Actions
+
+Son opcionales. El instalador los copia, pero **no los activa**.
+
+1. Instalalos, en un proyecto nuevo o en uno que ya tiene el kit:
+   ```bash
+   sh scripts/install.sh --target ../mi-proyecto --tools none --ci --apply
+   # PowerShell: .\scripts\install.ps1 -Target ..\mi-proyecto -Tools none -Ci -Apply
+   ```
+   `--tools none` es para no sumar reglas de otras herramientas; conserva las que ya están.
+2. En el proyecto, probá el control de archivos (en Windows, desde Git Bash):
+   ```bash
+   sh .githooks/check_files.sh
+   ```
+   Frena archivos de código de más de 200 líneas, `.env`, claves, `package-lock.json` y secretos con formato conocido (tokens de GitHub, AWS, Google, Slack, Stripe…). Informa el archivo y la línea, nunca el secreto. **No detecta cualquier contraseña**: la revisión sigue haciendo falta.
+3. Lo heredado que no vas a corregir ahora, anotalo con su motivo en `.githooks/exceptions.txt`:
+   ```text
+   # Heredado: se parte cuando se toque
+   lines backend/app/legacy/*.py
+   ```
+4. Activá el pre-commit:
+   ```bash
+   git add --chmod=+x .githooks/pre-commit     # una sola vez, para macOS y Linux
+   git config core.hooksPath .githooks         # cada persona, una vez por clon
+   ```
+   Si el proyecto ya usa Husky u otro gestor de hooks, no cambies `core.hooksPath`: sumá a su pre-commit la línea `sh .githooks/check_files.sh --staged`.
+5. Ajustá `.github/workflows/checks.yml`. Con un perfil, ya trae formato, lint, tipos, tests unitarios y la auditoría semanal de dependencias. Revisá:
+   - las carpetas: la plantilla usa `frontend` y `backend`, cada una con su lockfile;
+   - `packageManager` en `package.json`: de ahí sale la versión de pnpm;
+   - los tests de integración, que no vienen: necesitan una base descartable.
+
+   Sin perfil, viene solo el control de archivos, y se suman los comandos de `stack.md §4`.
+6. Subilo en una rama y mirá que pase antes de exigirlo en GitHub (*Settings → Branches*).
+
+En otro servicio de CI (GitLab, Bitbucket…), el control de archivos se usa igual: `sh .githooks/check_files.sh`.
+
+---
+
 ## Instalación manual por herramienta
 
 Siempre, para cualquier herramienta:
@@ -475,7 +532,7 @@ Después, según la herramienta:
 
 ## Seguridad del kit
 
-- **Solo texto.** Las skills y reglas del kit son Markdown: no incluyen scripts ejecutables, hooks, servidores MCP ni permisos ampliados.
+- **Solo texto.** Las skills y reglas del kit son Markdown: no incluyen scripts ejecutables, hooks, servidores MCP ni permisos ampliados. La única excepción es `--ci`, que hay que pedir: copia un pre-commit, su script y un workflow. El instalador no los activa ni los ejecuta; leelos antes de activarlos.
 - **El menú** solo pregunta y llama a los instaladores. Siempre muestra primero la simulación, y nada se copia sin una `s` explícita. `install.cmd` usa `-ExecutionPolicy Bypass` solo para ese proceso, sin cambiar la configuración del equipo.
 - **Los instaladores** solo copian archivos del kit al proyecto indicado:
   - sin red, sin privilegios, y no ejecutan lo que copian;
@@ -490,7 +547,7 @@ Después, según la herramienta:
 ## Actualizar y personalizar el kit
 
 1. Editá `standards/`. Si cambia algo indispensable, también el resumen de `rules/`. Para un stack nuevo, agregá un perfil en `profiles/`.
-2. Si tocaste los instaladores, corré los tests: `sh tests/install_test.sh` y `.\tests\install_test.ps1`.
+2. Si tocaste los instaladores, corré los tests: `sh tests/install_test.sh` y `.\tests\install_test.ps1`. Si tocaste `templates/githooks/`, `sh tests/checks_test.sh`. Un perfil nuevo puede traer su plantilla de CI, con el mismo nombre, en `templates/ci/`.
 3. Subí la versión en `VERSION` y anotá el cambio en `CHANGELOG.md`.
 4. Actualizá cada proyecto con [`--update`](#actualizar-un-proyecto-a-una-versión-nueva-del-kit).
 5. Para comparar un proyecto con el kit:

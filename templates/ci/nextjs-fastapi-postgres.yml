@@ -1,0 +1,68 @@
+# Controles automáticos — Next.js + FastAPI
+# Plantilla de dev-standards-kit: desde que se instala es del proyecto, y el kit no la vuelve a tocar.
+# Ajustá las carpetas "frontend" y "backend" (working-directory) a las de docs/standards/stack.md §2.
+# Las versiones están fijadas y tienen la antigüedad mínima (docs/standards/security.md §8). Actualizalas con esa rutina.
+name: Controles
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 9 * * 1" # lunes: corre todo y además audita las dependencias
+permissions:
+  contents: read
+concurrency:
+  group: checks-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  files:
+    name: Archivos (200 líneas, secretos)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: sh .githooks/check_files.sh
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24.24.0" # la misma que stack.md y los Dockerfile
+      - name: Instalar pnpm en la versión de packageManager (package.json)
+        run: npm install -g "$(node -p "require('./package.json').packageManager.split('+')[0]")"
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec prettier --check .
+      - run: pnpm exec eslint .
+      - run: pnpm exec tsc --noEmit -p .
+      - name: Auditoría semanal de dependencias
+        if: github.event_name == 'schedule'
+        run: pnpm audit --prod
+  backend:
+    name: Backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: pipx install uv==0.13.13
+      - run: uv sync --frozen
+      - run: uv run ruff check app tests
+      - run: uv run pytest tests/unit -q
+      # Los de integración necesitan una base descartable y sus variables: sumalos cuando existan. Nunca contra datos reales.
+      - name: Auditoría semanal de dependencias
+        if: github.event_name == 'schedule'
+        run: uv run pip-audit # pip-audit va en las dependencias de desarrollo

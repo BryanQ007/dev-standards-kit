@@ -22,6 +22,7 @@ Reglas que no se negocian:
 - un hito por vez en el árbol;
 - no commitear sin autorización (sin coautores si así se pidió).
 
+- **Nivel de exigencia** (`stack.md §1`; sin declarar, `producción`): `docs/standards/levels.md` dice qué se ajusta. Lo pospuesto se anota en `docs/plan.md`. Nunca bajar el nivel por cuenta propia.
 - Procedimientos paso a paso (hito, componente, módulo, migración, flujo, revisión): `docs/standards/skills/<procedimiento>/SKILL.md`, para cualquier herramienta.
 - Dependencias: **pnpm** (nunca npm/npx), lockfile versionado, ninguna versión con menos de N días publicada; rutina `std-dependency-audit` con auditoría y búsqueda de compromisos (`security.md §8`).
 - Proyecto ya existente: auditarlo y adaptarlo por hitos con el procedimiento `std-project-adoption`.

@@ -1,0 +1,27 @@
+# Controles automáticos — cualquier stack
+# Plantilla de dev-standards-kit: desde que se instala es del proyecto, y el kit no la vuelve a tocar.
+# Las versiones están fijadas y tienen la antigüedad mínima (docs/standards/security.md §8). Actualizalas con esa rutina.
+name: Controles
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 9 * * 1" # lunes: corre todo y además audita las dependencias
+permissions:
+  contents: read
+concurrency:
+  group: checks-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  files:
+    name: Archivos (200 líneas, secretos)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: sh .githooks/check_files.sh
+  # Sumá un job por aplicación con los comandos de docs/standards/stack.md §4: formato, lint, tipos, tests unitarios
+  # y, con if: github.event_name == 'schedule', la auditoría de dependencias. Hay ejemplos completos en templates/ci/ del kit.

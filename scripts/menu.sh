@@ -167,23 +167,29 @@ ask_tools() {
   return 0
 }
 
+ask_ci() {
+  ask "¿Agregar los controles automáticos: pre-commit y GitHub Actions? (s/N)" "N"
+  case "$ANSWER" in s|S|si|SI|sí|Sí) CI_OPTION="--ci" ;; *) CI_OPTION="" ;; esac
+}
+
 run_installation() {  # $1 = opciones extra (p. ej. --adopt)
   print_title "resumen"
   echo "  Proyecto:     $TARGET_DIR"
   echo "  Stack:        ${STACK_OPTION:-plantilla en blanco}"
   echo "  Skills:       $SELECTED_SKILLS"
   echo "  Herramientas: $SELECTED_TOOLS"
+  echo "  Controles:    ${CI_OPTION:-sin controles automáticos}"
   [ -n "$1" ] && echo "  Modo:         adopción (no pisa nada)"
   echo ""
   echo "SIMULACIÓN: esto es lo que se copiaría."
   # shellcheck disable=SC2086
-  sh "$INSTALLER" --target "$TARGET_DIR" --skills "$SELECTED_SKILLS" --tools "$SELECTED_TOOLS" $STACK_OPTION $1
+  sh "$INSTALLER" --target "$TARGET_DIR" --skills "$SELECTED_SKILLS" --tools "$SELECTED_TOOLS" $STACK_OPTION $CI_OPTION $1
   echo ""
   ask "¿Instalar ahora? (s/N)" "N"
   case "$ANSWER" in
     s|S|si|SI|sí|Sí)
       # shellcheck disable=SC2086
-      sh "$INSTALLER" --target "$TARGET_DIR" --skills "$SELECTED_SKILLS" --tools "$SELECTED_TOOLS" $STACK_OPTION $1 --apply
+      sh "$INSTALLER" --target "$TARGET_DIR" --skills "$SELECTED_SKILLS" --tools "$SELECTED_TOOLS" $STACK_OPTION $CI_OPTION $1 --apply
       echo ""
       echo "Siguiente paso: revisá lo copiado con 'git diff' en el proyecto y seguí el README del kit (Tutoriales 1 a 4)." ;;
     *) echo "No se instaló nada." ;;
@@ -217,9 +223,9 @@ while :; do
   ask "Opción" "1"
   SELECTED_SKILLS="all"; SELECTED_TOOLS="all"; STACK_OPTION=""
   case "$ANSWER" in
-    1) ask_target; ask_stack; ask_tools; run_installation "" ;;
-    2) ask_target; ask_stack; ask_skills; ask_tools; run_installation "" ;;
-    3) ask_target; ask_stack; ask_tools; run_installation "--adopt" ;;
+    1) ask_target; ask_stack; ask_tools; ask_ci; run_installation "" ;;
+    2) ask_target; ask_stack; ask_skills; ask_tools; ask_ci; run_installation "" ;;
+    3) ask_target; ask_stack; ask_tools; ask_ci; run_installation "--adopt" ;;
     4) ask_target; run_update ;;
     5) show_skills ;;
     6) show_stacks ;;

@@ -1,0 +1,5 @@
+#!/bin/sh
+# Corre antes de cada commit, sobre los archivos en stage. Para activarlo, una vez por clon:
+#   git config core.hooksPath .githooks
+# Tiene que ser rápido: lint, tipos y tests corren en CI (.github/workflows/checks.yml).
+sh "$(git rev-parse --show-toplevel)/.githooks/check_files.sh" --staged

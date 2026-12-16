@@ -6,6 +6,7 @@
 
 | Capa | Tecnología y versión | Notas |
 |---|---|---|
+| Nivel de exigencia | `producción` | Qué se ajusta en cada nivel: [levels.md](levels.md) |
 | Frontend: framework | Nuxt 3 (Vue 3, Composition API) | |
 | Frontend: lenguaje | TypeScript estricto | |
 | Frontend: estilos | Tailwind (o UnoCSS) | |
@@ -58,7 +59,7 @@
 | Formato y lint frontend | `pnpm exec prettier --write <archivos> && pnpm exec eslint <archivos>` |
 | Tipos frontend | `pnpm exec nuxi typecheck` |
 | Lint backend | `ruff check .` |
-| Límite de 200 líneas | `python scripts/check_max_lines.py` |
+| Límite de 200 líneas | `sh .githooks/check_files.sh` (se instala con `--ci`) |
 | Tests unitarios | `pytest apps -m unit -q` |
 | Integración de un módulo | `pytest apps/<mod>/tests/integration -q` |
 | SQL de una migración | `python manage.py sqlmigrate <app> <NNNN>` |

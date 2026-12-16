@@ -16,6 +16,7 @@ Uso (PowerShell 5.1 o 7):
                                                                         # deja docs\adoption_report.md y los pasos
   .\scripts\install.ps1 -Target ..\mi-proyecto -Skills std-milestone,std-code-review -Apply
   .\scripts\install.ps1 -ListSkills                                     # skills disponibles
+  .\scripts\install.ps1 -Target ..\mi-proyecto -Tools none -Ci -Apply    # pre-commit y GitHub Actions (no los activa)
   .\scripts\install.ps1 -Target ..\mi-proyecto -Update -Apply           # trae la versión nueva del kit: actualiza lo que
                                                                         # el proyecto no modificó y deja lo demás en .new
 Menú interactivo: .\install.ps1 (o doble clic en install.cmd) en la raíz del kit.
@@ -34,7 +35,8 @@ param(
   [switch]$Force,
   [switch]$PersonalSkills,
   [switch]$Adopt,
-  [switch]$Update
+  [switch]$Update,
+  [switch]$Ci
 )
 $ErrorActionPreference = "Stop"
 $KitDir = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
@@ -60,7 +62,7 @@ foreach ($ToolName in $SelectedTools) {
 }
 if ($Adopt -and $Force) { Write-Error "-Adopt no se combina con -Force: en un proyecto existente no se pisa nada." }
 if ($Update) {
-  $IncompatibleOptions = @("Tools", "Skills", "Stack", "Force", "Adopt", "PersonalSkills") | Where-Object { $PSBoundParameters.ContainsKey($_) }
+  $IncompatibleOptions = @("Tools", "Skills", "Stack", "Ci", "Force", "Adopt", "PersonalSkills") | Where-Object { $PSBoundParameters.ContainsKey($_) }
   if ($IncompatibleOptions) {
     Write-Error "-Update usa lo que el proyecto ya tiene instalado: no se combina con -$($IncompatibleOptions -join ', -'). Para sumar una herramienta o una skill, instalala sin -Update."
   }
@@ -139,6 +141,8 @@ if (Test-ToolSelected "gemini") {
   Copy-KitFile "rules\gemini\GEMINI.md" (Join-Path $TargetDir "GEMINI.md")
   if (-not (Test-ToolSelected "agents")) { Write-Warning "GEMINI.md apunta a AGENTS.md: instalá también 'agents'." }
 }
+
+if ($Ci -or ($Update -and $OldEntries[".githooks/check_files.sh"])) { Copy-AutomaticChecks }
 
 if ($Adopt) {
   Write-Output "Adopción en un proyecto existente"

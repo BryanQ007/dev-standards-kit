@@ -8,6 +8,7 @@
 
 | Capa | Tecnología y versión | Notas |
 |---|---|---|
+| Nivel de exigencia | `<prototipo / interno / producción>` | Qué se ajusta en cada nivel: [levels.md](levels.md) |
 | Frontend: framework | `<p. ej. Next.js 15 / React + Vite / Nuxt / Angular>` | |
 | Frontend: lenguaje | `<p. ej. TypeScript estricto>` | |
 | Frontend: estilos | `<p. ej. Tailwind / CSS Modules / SCSS>` | |
@@ -64,7 +65,7 @@ Cómo se implementa en este stack cada pieza que piden las normas:
 | Lint frontend | `<p. ej. pnpm exec eslint <archivos>>` |
 | Tipos frontend | `<p. ej. pnpm exec tsc --noEmit -p .>` |
 | Lint backend | `<p. ej. ruff check app tests>` |
-| Límite de 200 líneas | `<p. ej. python scripts/check_max_lines.py / regla max-lines de ESLint>` |
+| Límite de 200 líneas | `sh .githooks/check_files.sh` (si se instaló con `--ci`; si no, la regla `max-lines` del linter) |
 | Tests unitarios | `<…>` |
 | Tests de integración de un módulo | `<…>` |
 | Suite completa | `<…>` |

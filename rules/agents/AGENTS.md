@@ -56,6 +56,7 @@ En **`docs/standards/skills/<procedimiento>/SKILL.md`** hay procedimientos en Ma
   - lockfile versionado;
   - ninguna versión de paquete, runtime o imagen con menos de N días publicada (`stack.md`);
   - antes de agregar o actualizar, revisar el paquete y buscar si la versión está comprometida.
+- **Nivel de exigencia** (`stack.md §1`; sin declarar, `producción`): `docs/standards/levels.md` dice qué se ajusta. Lo pospuesto se anota en `docs/plan.md`. Nunca bajar el nivel por cuenta propia.
 - Nombres compuestos y descriptivos, en inglés; documentación en el idioma del equipo.
 - Un hito = máx. 5 archivos de trabajo + 3 de seguimiento (plan, changelog con "Cómo se usa" y "Comandos ejecutados", estado actual).
 - **La documentación de `docs/` va en el mismo commit y no cuenta para el límite**: reglas, modelo, arquitectura, flujos, specs y normas.

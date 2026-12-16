@@ -127,9 +127,32 @@ check "las skills personales no van al manifiesto" not has_text "$MANIFEST" ".cl
 run_install --target "$PROJECT" --update --apply
 check "--update no copia al proyecto las skills personales" not test -e "$PROJECT/.claude/skills"
 
+new_project controles
+run_install --target "$PROJECT" --tools claude --stack nextjs-fastapi-postgres --apply
+check "sin --ci no copia los controles" not test -e "$PROJECT/.githooks"
+run_install --target "$PROJECT" --tools none --ci --apply
+check "--ci copia el pre-commit" test -f "$PROJECT/.githooks/pre-commit"
+check "--ci usa la plantilla del perfil ya instalado" has_text "$PROJECT/.github/workflows/checks.yml" "working-directory: backend"
+check "--ci conserva las herramientas" has_text "$MANIFEST" "tools=claude"
+echo "# PROPIO" >> "$PROJECT/.github/workflows/checks.yml"; echo "# PROPIO" >> "$PROJECT/.githooks/exceptions.txt"
+echo "# NOVEDAD DEL KIT" >> "$KIT/templates/githooks/check_files.sh"
+run_install --target "$PROJECT" --update --apply
+check "--update actualiza los scripts de los controles" has_text "$PROJECT/.githooks/check_files.sh" "NOVEDAD DEL KIT"
+run_install --target "$PROJECT" --tools none --ci --force --apply
+check "ni --force toca checks.yml" has_text "$PROJECT/.github/workflows/checks.yml" "# PROPIO"
+check "ni --force toca las excepciones" has_text "$PROJECT/.githooks/exceptions.txt" "# PROPIO"
+check "rechaza --update con --ci" not run_install --target "$PROJECT" --update --ci
+new_project "controles sin perfil"
+run_install --target "$PROJECT" --tools none --ci --apply
+check "--ci sin perfil usa la plantilla genérica" has_text "$PROJECT/.github/workflows/checks.yml" "cualquier stack"
+run_install --target "$PROJECT" --update --apply
+check "--update no pisa ni duplica los controles" not test -e "$PROJECT/.githooks/check_files.sh.new"
+copy_kit
+
 new_project menu
-printf '1\n%s\n0\n\n1\ns\n4\n%s\ns\n0\n' "$PROJECT" "$PROJECT" | sh "$KIT/scripts/menu.sh" > "$WORK_DIR/output" 2>&1
+printf '1\n%s\n0\n\n1\ns\ns\n4\n%s\ns\n0\n' "$PROJECT" "$PROJECT" | sh "$KIT/scripts/menu.sh" > "$WORK_DIR/output" 2>&1
 check "el menú instala" test -f "$PROJECT/CLAUDE.md"
+check "el menú agrega los controles" test -f "$PROJECT/.githooks/pre-commit"
 check "el menú actualiza" output_has "Resumen: 0 actualizados"
 
 echo ""

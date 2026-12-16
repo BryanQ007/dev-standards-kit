@@ -9,7 +9,7 @@ Las normas están en **`docs/standards/`**. Esta skill no las copia: las usa com
 
 ## Procedimiento
 
-1. **Delimitar** qué se revisa (`git diff`, una rama o archivos) y leer las normas de las áreas tocadas y `docs/standards/stack.md` (cómo se llama cada patrón en este stack).
+1. **Delimitar** qué se revisa (`git diff`, una rama o archivos) y leer las normas de las áreas tocadas y `docs/standards/stack.md` (cómo se llama cada patrón en este stack, y el **nivel de exigencia**). Lo que `levels.md §2` permite posponer en ese nivel no es un hallazgo si está anotado en `docs/plan.md`.
 2. **Recorrer** cada archivo y anotar solo hallazgos concretos, con `archivo:línea`:
 
 | Área | Qué buscar |
@@ -26,6 +26,6 @@ Las normas están en **`docs/standards/`**. Esta skill no las copia: las usa com
 | Dependencias | `npm`/`npx`/`package-lock.json` en vez de pnpm (salvo `npm install -g pnpm@x.y.z`) · lockfile sin actualizar o borrado · versión con menos de N días · rango abierto (`*`, `latest`) · imagen `latest` o sin versión exacta · script de instalación nuevo habilitado sin motivo · `pip install` fuera del lockfile (ver `std-dependency-audit`) |
 | Seguimiento | plan, changelog con comandos o estado actual sin actualizar · docs funcionales que no cambiaron en el mismo commit · flujo o spec que sigue diciendo "diseño" en algo construido · identificador de hito repetido |
 
-3. **Seguridad a fondo:** si el cambio toca autenticación, permisos, endpoints públicos, enlaces o códigos, secretos, archivos subidos, datos personales o una integración, correr además la auditoría `security-audit` (`docs/standards/security.md §7`), si está instalada. Si no lo está, recomendar instalarla y no instalarla por cuenta propia.
+3. **Seguridad a fondo** (en un `prototipo` no hace falta, `levels.md §2`)**:** si el cambio toca autenticación, permisos, endpoints públicos, enlaces o códigos, secretos, archivos subidos, datos personales o una integración, correr además la auditoría `security-audit` (`docs/standards/security.md §7`), si está instalada. Si no lo está, recomendar instalarla y no instalarla por cuenta propia.
 4. **Verificar** cada hallazgo antes de informarlo (leer el contexto; descartar falsos positivos).
 5. **Informar** ordenado de más grave a menos grave, con la corrección propuesta. Si no hay hallazgos, decirlo.

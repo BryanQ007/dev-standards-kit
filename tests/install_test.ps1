@@ -123,11 +123,26 @@ try {
   Test-That "-Adopt deja el informe" (Test-Path "$Project\docs\adoption_report.md")
   Test-That "-Adopt no pisa lo existente" (Test-Text "$Project\CLAUDE.md" "CLAUDE PROPIO")
 
+  $Project = New-Project "controles"; $Workflow = "$Project\.github\workflows\checks.yml"
+  Invoke-Install @{ Target = $Project; Tools = "claude"; Stack = "nextjs-fastapi-postgres"; Apply = $true } | Out-Null
+  Test-That "sin -Ci no copia los controles" (-not (Test-Path "$Project\.githooks"))
+  Invoke-Install @{ Target = $Project; Tools = "none"; Ci = $true; Apply = $true } | Out-Null
+  Test-That "-Ci copia el pre-commit" (Test-Path "$Project\.githooks\pre-commit")
+  Test-That "-Ci usa la plantilla del perfil ya instalado" (Test-Text $Workflow "working-directory: backend")
+  Add-Text $Workflow "# PROPIO"; Add-Text "$Project\.githooks\exceptions.txt" "# PROPIO"
+  Add-Text "$Kit\templates\githooks\check_files.sh" "# NOVEDAD DEL KIT"
+  Invoke-Install @{ Target = $Project; Update = $true; Apply = $true } | Out-Null
+  Test-That "-Update actualiza los scripts de los controles" (Test-Text "$Project\.githooks\check_files.sh" "NOVEDAD DEL KIT")
+  Invoke-Install @{ Target = $Project; Tools = "none"; Ci = $true; Force = $true; Apply = $true } | Out-Null
+  Test-That "ni -Force toca checks.yml" (Test-Text $Workflow "# PROPIO")
+  Test-That "ni -Force toca las excepciones" (Test-Text "$Project\.githooks\exceptions.txt" "# PROPIO")
+  Test-That "rechaza -Update con -Ci" (Test-Rejected @{ Target = $Project; Update = $true; Ci = $true })
+
   if (Get-Command sh -ErrorAction SilentlyContinue) {
     $ShellProject = New-Project "con-sh"; $PowerShellProject = New-Project "con-ps"
     $ManifestName = "docs\standards\.kit-manifest"
-    & sh "$Kit/scripts/install.sh".Replace("\", "/") --target $ShellProject.Replace("\", "/") --stack nextjs-fastapi-postgres --apply | Out-Null
-    Invoke-Install @{ Target = $PowerShellProject; Stack = "nextjs-fastapi-postgres"; Apply = $true } | Out-Null
+    & sh "$Kit/scripts/install.sh".Replace("\", "/") --target $ShellProject.Replace("\", "/") --stack nextjs-fastapi-postgres --ci --apply | Out-Null
+    Invoke-Install @{ Target = $PowerShellProject; Stack = "nextjs-fastapi-postgres"; Ci = $true; Apply = $true } | Out-Null
     Test-That "sh y PowerShell escriben el mismo manifiesto" ([System.IO.File]::ReadAllText("$ShellProject\$ManifestName") -ceq [System.IO.File]::ReadAllText("$PowerShellProject\$ManifestName"))
   } else { Write-Host "--    sin sh en este equipo: no se compara el manifiesto" }
 } finally {

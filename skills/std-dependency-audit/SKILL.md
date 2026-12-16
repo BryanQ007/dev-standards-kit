@@ -5,7 +5,7 @@ description: Revisa la cadena de suministro del proyecto - package.json y lockfi
 
 # Auditoría de dependencias y cadena de suministro
 
-La norma es **`docs/standards/security.md §8`**. Los comandos, el gestor de paquetes y la antigüedad mínima (N días) están en **`docs/standards/stack.md`** (§1 y §4). Esta skill no copia la norma: la aplica.
+La norma es **`docs/standards/security.md §8`**. Los comandos, el gestor de paquetes y la antigüedad mínima (N días) están en **`docs/standards/stack.md`** (§1 y §4). Cada cuánto se corre depende del nivel del proyecto (`levels.md §2`). Esta skill no copia la norma: la aplica.
 
 ## Procedimiento
 
