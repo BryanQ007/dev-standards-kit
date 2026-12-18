@@ -33,8 +33,10 @@ Secretos versionados, datos personales reales, dependencias comprometidas o vuln
 | Base de datos: normalización | `database.md §4` | % | Listas en columnas, muchos a muchos sin tabla intermedia, datos copiados, JSON relacional |
 | Base de datos: estados | `database.md §6` | % | Catálogo, transiciones, histórico |
 | Arquitectura y backend | `architecture.md`, `backend.md` | % | |
+| API y fechas | `architecture.md §4` | % | Límites, edición simultánea, duplicados, zonas horarias |
 | Frontend y diseño | `frontend.md`, `design-system.md`, `responsive.md` | % | |
 | Tests | `testing.md` | % | |
+| Operación | `operations.md` | % | ¿Backup restaurado alguna vez? ¿Vuelta atrás probada? ¿Runbook? |
 | Nombres | `naming.md` | % | |
 | Documentación y proceso | `workflow.md`, `flows.md` | % | |
 
@@ -57,7 +59,7 @@ Lo que el proyecto hace distinto a propósito, con su motivo, y que no se cambia
 Se agrega a `docs/plan.md` como una fase propia, con hitos de ≤ 5 archivos de trabajo, en este orden:
 
 1. **Urgente.**
-2. **Red de seguridad:** comandos de verificación, tests de lo que se va a tocar, tabla de control de versión de la base.
+2. **Red de seguridad:** backup restaurado si hay datos reales, comandos de verificación, tests de lo que se va a tocar, tabla de control de versión de la base.
 3. **Controles automáticos:** pre-commit y CI (`--ci`), con lo heredado en `.githooks/exceptions.txt`.
 4. **Proceso:** `docs/` mínimo y pnpm.
 5. **Base de datos:** normalización y estados, con migraciones nuevas que mueven los datos sin perderlos.

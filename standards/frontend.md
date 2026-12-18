@@ -9,7 +9,8 @@
 - **Vista sin lógica:** el archivo de vista solo tiene marcado y composición. Estado, efectos, llamadas y reglas van en su archivo de lógica (hook, composable o servicio del componente).
 - **Los componentes no llaman al API directamente:** siempre `lógica del componente → service del feature → cliente HTTP único`.
 - **Sin colores hardcodeados**: solo tokens del tema ([design-system.md](design-system.md)).
-- **Sin montos ni fechas formateados a mano:** usar los formateadores compartidos.
+- **Sin montos ni fechas formateados a mano:** usar los formateadores compartidos. Los momentos se muestran en la zona horaria de la organización, y un día del calendario nunca pasa por `new Date("AAAA-MM-DD")` ([architecture.md §4.4](architecture.md)).
+- **Guardar sin pisar ni duplicar:** el formulario manda la `row_version` que leyó y, ante `stale_record`, ofrece recargar sin perder lo escrito. Los botones que crean o confirman se deshabilitan mientras esperan ([architecture.md §4.2 y §4.3](architecture.md)).
 - Tipado estricto: nada de `any` ni props sin tipar.
 - **Las reglas de negocio no viven en el frontend:** el frontend muestra, valida forma y consulta permisos; decide el backend.
 

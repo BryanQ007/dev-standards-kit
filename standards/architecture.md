@@ -87,6 +87,52 @@ Las operaciones atómicas de varios pasos van en una **transacción**: función 
 - Rutas versionadas (`/api/v1/<recurso>`), recursos en plural y kebab-case.
 - El cliente web llama al API en su mismo origen (proxy o reenvío) siempre que el stack lo permita: sin IPs fijas ni CORS por entorno.
 
+### 4.1 Límite de peticiones
+
+Lo que se puede abusar tiene un límite por IP **y** por cuenta, o por enlace:
+- iniciar sesión, registrarse y recuperar la contraseña;
+- los enlaces públicos y sus códigos ([security.md §6](security.md));
+- lo que manda mensajes, sube archivos o exporta datos.
+
+Reglas:
+- **Cuando se supera:** 429 `rate_limited`, con la cabecera `Retry-After`.
+- **Iniciar sesión** responde lo mismo exista o no la cuenta, y espera más con cada intento fallido.
+- **La IP real** se toma de la cabecera del proxy **solo** si el proxy es de confianza. Si no, cualquiera la falsifica.
+- **Los contadores** viven en la base o en Redis ([§7.1](#71-notificaciones-y-eventos-cuándo-hace-falta-un-broker-o-redis)), nunca en la memoria de un proceso: con dos instancias, el límite se duplica.
+- **Los valores** de cada límite están en la configuración, no en el código.
+
+### 4.2 Edición simultánea
+
+Si dos personas editan el mismo registro, el segundo guardado no pisa en silencio al primero:
+1. **La tabla:** las tablas que se editan desde pantallas tienen `row_version` (entero), que sube con cada cambio.
+2. **Al guardar:** la pantalla manda la versión que leyó, y el DAO actualiza solo si coincide (`… where id = :id and organization_id = :org and row_version = :version`).
+3. **Si no coincide**, responde 409 `stale_record`. La pantalla avisa "otra persona lo cambió" y ofrece recargar, sin perder lo que se escribió.
+
+Los cambios de estado ya están protegidos por la tabla de transiciones ([database.md §6](database.md)), pero también llevan `row_version`.
+
+### 4.3 Repetir una petición sin duplicar
+
+Un doble clic o un reintento por mala conexión no puede crear dos cobros, dos envíos ni dos documentos:
+1. **La cabecera:** el `POST` que crea algo con efecto afuera o que confirma un documento acepta `Idempotency-Key`. La genera el cliente, una por intento del usuario.
+2. **La base:** guarda la clave con la organización y la respuesta. Si la clave se repite, se devuelve la misma respuesta, sin volver a ejecutar.
+3. **Si la clave se repite con otro contenido:** 409 `idempotency_key_reused`.
+4. **La pantalla:** deshabilita el botón mientras espera. Ayuda, pero no reemplaza a la clave.
+
+### 4.4 Fechas y horas
+
+| Qué es | En la base | En la API | Ejemplo |
+|---|---|---|---|
+| Un momento (cuándo pasó algo) | `timestamptz`, en UTC | ISO 8601 con zona: `2026-12-18T13:05:00Z` | creado, firmado, enviado |
+| Un día del calendario | `date`, sin zona | `2026-12-18` | vencimiento, período, fecha de un documento |
+
+- **Nunca** `timestamp` sin zona para un momento, ni un momento para un día: el vencimiento de "el 18" no puede pasar al 17 por la zona horaria de quien mira.
+- **"Hoy" depende de la organización.** Cada organización tiene su zona horaria IANA (p. ej. `America/Argentina/Buenos_Aires`):
+  - con ella se calculan "vence hoy", los cierres y los reportes por día;
+  - el cálculo lo hace el backend, nunca con la zona del servidor;
+  - los servidores, la base y los contenedores están en UTC.
+- **El frontend** muestra los momentos en la zona de la organización, con los formateadores compartidos ([frontend.md](frontend.md)). Un `date` se maneja como texto o con una función de fecha sin hora: `new Date("2026-12-18")` lo toma como medianoche UTC, que en América ya es el día anterior.
+- **Los tests no dependen del reloj:** la hora actual entra como dependencia (un reloj inyectable) y hay casos cerca de la medianoche.
+
 ## 5. Seguridad multi-tenant
 
 1. El backend valida el token con las claves públicas del proveedor de Auth.

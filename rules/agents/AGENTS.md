@@ -14,6 +14,7 @@ Instrucciones para asistentes de código (Codex, Cursor, Jules, Zed, Aider, Gemi
    - base de datos → `docs/standards/database.md`
    - tests → `docs/standards/testing.md`
    - flujos (`docs/flows/`) → `docs/standards/flows.md`
+   - logs, jobs, despliegue o incidentes → `docs/standards/operations.md`
    - siempre → `naming.md`, `security.md`, `workflow.md`
 
 ## Procedimientos paso a paso
@@ -32,6 +33,8 @@ En **`docs/standards/skills/<procedimiento>/SKILL.md`** hay procedimientos en Ma
 | Documentar o cambiar un flujo | `std-flow-design` |
 | Revisar cambios contra las normas | `std-code-review` |
 | Revisar dependencias, Docker y runtimes (rutina semanal, cada fase, antes de desplegar, al agregar o actualizar un paquete) | `std-dependency-audit` |
+| Corregir un error | `std-bugfix` |
+| Desplegar, volver atrás o preparar el primer uso real | `std-release` |
 | Auditoría de seguridad (auth, endpoints públicos, secretos, archivos, integraciones, antes de publicar) | `security-audit`: skill externa de Cloudflare. La instala la persona (`docs/standards/security.md §7`) |
 
 ## Reglas que no se negocian
@@ -57,6 +60,8 @@ En **`docs/standards/skills/<procedimiento>/SKILL.md`** hay procedimientos en Ma
   - ninguna versión de paquete, runtime o imagen con menos de N días publicada (`stack.md`);
   - antes de agregar o actualizar, revisar el paquete y buscar si la versión está comprometida.
 - **Nivel de exigencia** (`stack.md §1`; sin declarar, `producción`): `docs/standards/levels.md` dice qué se ajusta. Lo pospuesto se anota en `docs/plan.md`. Nunca bajar el nivel por cuenta propia.
+- **Errores:** reproducir, escribir un test que falle y recién ahí corregir (`std-bugfix`). **API y fechas** (`architecture.md §4`): límite de peticiones, `row_version`, `Idempotency-Key`; momentos en UTC y días como `date`.
+- **Operación** (`docs/standards/operations.md`): logs en JSON con `request_id` y sin datos personales; migraciones compatibles con la versión anterior; backup restaurado y vuelta atrás conocida antes de desplegar (`std-release`). El asistente nunca despliega, restaura ni corre migraciones en un entorno compartido por su cuenta.
 - Nombres compuestos y descriptivos, en inglés; documentación en el idioma del equipo.
 - Un hito = máx. 5 archivos de trabajo + 3 de seguimiento (plan, changelog con "Cómo se usa" y "Comandos ejecutados", estado actual).
 - **La documentación de `docs/` va en el mismo commit y no cuenta para el límite**: reglas, modelo, arquitectura, flujos, specs y normas.

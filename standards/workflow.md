@@ -17,6 +17,8 @@ Primero la especificación, después el código. Ni una persona ni una IA implem
 7. `architecture.md` + `standards/` — capas y normas técnicas.
 8. Código.
 
+`runbook.md` (entornos, despliegue, vuelta atrás, backups, incidentes) va aparte: describe cómo se opera, no qué hace el sistema ([operations.md](operations.md)).
+
 **Ante un cambio de negocio:** reglas → modelo y migración → flujo → specs → alcance → recién entonces código. La documentación funcional se actualiza **en el mismo hito y en el mismo commit** que el código, no solo los archivos de seguimiento, y nunca se deja para un hito de documentación posterior.
 
 **Estado de lo documentado:** cada flujo, spec o regla dice si lo descrito está **construido** o es **diseño**. Al construirlo, en ese mismo commit se cambia la marca y se anota lo que falta.
@@ -93,6 +95,8 @@ Si algo no se puede probar a mano todavía (p. ej. falta una herramienta de desa
 | Dependencias | si cambiaron: antigüedad mínima, auditoría y lockfile ([security.md §8](security.md)); antes de desplegar, la rutina completa |
 
 Si algo falla, se informa con la salida y el hito no se da por hecho.
+
+**Desplegar no es parte del hito:** se prepara con `std-release` y lo ejecuta la persona ([operations.md §7](operations.md)).
 
 **Controles automáticos** (se instalan con `--ci`): el pre-commit y CI corren `.githooks/check_files.sh` (200 líneas, archivos prohibidos, secretos con formato conocido), y CI suma formato, lint, tipos y tests unitarios. Son un piso, no reemplazan la verificación del hito. El pre-commit no se saltea con `--no-verify`: una excepción se anota con su motivo en `.githooks/exceptions.txt`.
 

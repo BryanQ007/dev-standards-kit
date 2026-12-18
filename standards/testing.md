@@ -20,6 +20,8 @@ Unitario e integración **se complementan y no se reemplazan**: el unitario cubr
 - **Aislamiento entre organizaciones:** lo de otra organización responde 404.
 - **Acciones críticas:** sin permiso → 403 `action_not_allowed`; sin motivo (o con menos de 3 caracteres) → 400 `reason_required`, antes que cualquier otra regla; con motivo → queda en la actividad.
 - **Bajas lógicas:** `DELETE` responde 405 y la baja deja `is_active = false`.
+- **Fechas:** con el reloj fijo, y con un caso cerca de la medianoche de la zona de la organización ([architecture.md §4.4](architecture.md)).
+- **Cada error corregido** tiene un test que fallaba antes de la corrección (procedimiento `std-bugfix`).
 
 ## 3. Tests unitarios con repositories falsos
 

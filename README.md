@@ -18,6 +18,7 @@ dev-standards-kit/
 │  ├─ backend.md · database.md (normalización, patrón State, versión de la base)
 │  ├─ security.md       secretos, permisos, enlaces públicos, auditoría, cadena de suministro (pnpm)
 │  ├─ levels.md         niveles de exigencia: prototipo, interno, producción
+│  ├─ operations.md     estado, logs, métricas, backups, despliegue, vuelta atrás, incidentes
 │  ├─ testing.md · flows.md · naming.md · workflow.md (hitos, documentación, commits)
 ├─ profiles/         stacks listos para usar como stack.md
 │  ├─ nextjs-fastapi-postgres.md · react-vite-nestjs-postgres.md · vue-nuxt-django-postgres.md
@@ -28,11 +29,13 @@ dev-standards-kit/
 │  ├─ std-commit-handoff/       stage + mensaje de commit recomendado, a nombre de la persona
 │  ├─ std-frontend-component/ · std-responsive/ · std-backend-module/ · std-backend-tests/
 │  ├─ std-database-migration/ · std-flow-design/ · std-code-review/
-│  └─ std-dependency-audit/     rutina de paquetes, Docker y runtimes
+│  ├─ std-dependency-audit/     rutina de paquetes, Docker y runtimes
+│  ├─ std-bugfix/               corregir un error: reproducir, test que falla, corregir
+│  └─ std-release/              preparar un despliegue y su vuelta atrás
 ├─ rules/            un puente por herramienta: resumen corto que apunta a docs/standards/
 │  ├─ agents/AGENTS.md · claude/CLAUDE.md · gemini/GEMINI.md
 │  ├─ cursor/rules/*.mdc · copilot/… · windsurf/rules/*.md · cline/*.md
-├─ templates/        docs/ (context, business_rules, plan, changelog, current_stage) · adoption_report.md (la deja --adopt)
+├─ templates/        docs/ (context, business_rules, plan, changelog, current_stage, runbook) · adoption_report.md (la deja --adopt)
 │  ├─ githooks/         pre-commit y check_files.sh (los copia --ci)
 │  └─ ci/               GitHub Actions: una plantilla por perfil y una genérica (las copia --ci)
 ├─ install.sh · install.ps1 · install.cmd   ★ abren el menú de instalación (Tutorial 0)
@@ -136,7 +139,7 @@ mi-proyecto/
 ├─ docs/standards/            normas + stack.md
 ├─ docs/standards/skills/     procedimientos
 ├─ docs/standards/.kit-manifest   versión del kit y huella de cada archivo (lo usa --update; se commitea)
-├─ docs/                      context, business_rules, plan, changelog y current_stage (se crean si faltan)
+├─ docs/                      context, business_rules, plan, changelog, current_stage y runbook (se crean si faltan)
 ├─ docs/adoption_report.md    (solo en modo adopción)
 ├─ .githooks/, .github/workflows/checks.yml   (solo con --ci)
 └─ AGENTS.md, .cursor/rules/, .github/…   (solo las herramientas elegidas)
@@ -196,7 +199,7 @@ Es la forma más simple: un menú en la consola pregunta qué instalar.
 3. Elegí una opción:
    ```text
    ==================================================
-     dev-standards-kit 1.5.0 · instalador
+     dev-standards-kit 1.6.0 · instalador
    ==================================================
      1. Instalar todas las skills y las reglas de las herramientas que elijas
      2. Instalar eligiendo skills y herramientas
@@ -246,7 +249,8 @@ Sin menú, para scripts o CI, se usan los instaladores de `scripts/` con opcione
 6. Completá la base de la documentación, que el instalador dejó en `docs/`:
    - `context.md`: qué es el producto y qué entra en la etapa activa;
    - `business_rules.md`: las reglas `RN-xx`;
-   - `plan.md`, `changelog.md` y `current_stage.md`: el seguimiento ([Tutorial 4](#tutorial-4--trabajar-por-hitos)).
+   - `plan.md`, `changelog.md` y `current_stage.md`: el seguimiento ([Tutorial 4](#tutorial-4--trabajar-por-hitos));
+   - `runbook.md`: cómo se opera. Se completa antes del primer despliegue ([Tutorial 9](#tutorial-9--desplegar-y-operar)).
 7. Revisá lo copiado con `git diff` y commitealo en el proyecto.
 
 ---
@@ -347,6 +351,8 @@ El trabajo se hace en **hitos** chicos: un hito = un commit.
 
 Los procedimientos **`std-milestone`** y **`std-commit-handoff`** hacen estos pasos en orden.
 
+**Para corregir un error**, el hito sigue `std-bugfix`: primero se reproduce, después se escribe un test que falla, y recién ahí se corrige. Si el error dañó datos, se avisa antes de tocarlos.
+
 ---
 
 ## Tutorial 5 — Rutinas
@@ -356,6 +362,7 @@ Los procedimientos **`std-milestone`** y **`std-commit-handoff`** hacen estos pa
 | **Dependencias, Docker y runtimes** | Una vez por semana, al empezar cada fase, antes de desplegar, al agregar o actualizar un paquete o una imagen | Procedimiento `std-dependency-audit` |
 | **Auditoría de seguridad** | Antes de publicar, y al cerrar hitos que tocan autenticación, endpoints públicos, secretos, archivos o integraciones | Skill externa `security-audit` (más abajo) |
 | **Cumplimiento del estándar** | Al cerrar cada fase | Procedimiento `std-project-adoption` |
+| **Prueba de restauración de un backup** | Cada tres meses, y antes del primer uso real | `operations.md §6`; el resultado, en `docs/runbook.md` |
 | **Revisión de cambios** | Antes de mergear una rama o cuando se pide | Procedimiento `std-code-review` |
 
 ### 5.1 Rutina de dependencias
@@ -501,6 +508,22 @@ Son opcionales. El instalador los copia, pero **no los activa**.
 6. Subilo en una rama y mirá que pase antes de exigirlo en GitHub (*Settings → Branches*).
 
 En otro servicio de CI (GitLab, Bitbucket…), el control de archivos se usa igual: `sh .githooks/check_files.sh`.
+
+---
+
+## Tutorial 9 — Desplegar y operar
+
+La norma es `operations.md`. Responde tres preguntas: ¿anda?, ¿qué pasó?, ¿cómo vuelvo atrás?
+
+1. **Antes del primer uso real:**
+   1. completá `docs/runbook.md`: entornos, responsables, backups y cómo volver atrás. Sin secretos: solo dónde está cada uno;
+   2. acordá con la persona responsable del negocio cuánto se puede perder y cuánto se puede tardar en volver;
+   3. **restaurá un backup** en un entorno aislado y anotá el resultado. Hasta que se restaura, no se sabe si sirve;
+   4. recorré la checklist de `operations.md §11`.
+2. **En cada versión**, pedí *"prepará el despliegue con std-release"*, o seguí `docs/standards/skills/std-release/SKILL.md`. Te entrega los pasos en orden y la vuelta atrás. **El asistente prepara y verifica; desplegás vos.**
+3. **Si algo falla** y hay personas afectadas, primero se vuelve atrás y después se investiga. El `request_id` que muestra la pantalla lleva a los logs de esa petición.
+
+Si el proyecto ya tenía el kit, `--update` trae la norma y la skill, y avisa que falta `docs/runbook.md`. Para crearlo, copiá `templates/docs/runbook.md` del kit.
 
 ---
 

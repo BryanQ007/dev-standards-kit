@@ -22,6 +22,7 @@ Punto de entrada **único y neutral**. Son archivos Markdown planos: los lee cua
 | Flujos | [flows.md](flows.md) | se documenta o cambia un comportamiento en `docs/flows/` (estados, pantallas, pasos función → HTTP → base, diagramas) |
 | Nombres | [naming.md](naming.md) | siempre: aplica a todo el código |
 | Seguridad | [security.md](security.md) | siempre: secretos, datos personales, permisos y acciones críticas |
+| Operación | [operations.md](operations.md) | se agregan logs, jobs o controles de estado, se despliega, o algo falla en un entorno |
 | Proceso de trabajo | [workflow.md](workflow.md) | se planifica, se cierra un hito o se hace un commit |
 
 ## Reglas transversales (aplican siempre)
@@ -48,6 +49,10 @@ Valen para todos los niveles. El **nivel** del proyecto (`stack.md §1`; sin dec
     - lockfile versionado;
     - **ninguna versión de paquete, runtime o imagen con menos de N días publicada** (`stack.md`, por defecto 7);
     - rutina de verificación con auditoría y búsqueda de compromisos (`std-dependency-audit`).
+
+14. **Operable desde el primer uso real** ([operations.md](operations.md)): logs con `request_id` y sin datos personales, backup **restaurado** al menos una vez y vuelta atrás conocida antes de desplegar. El asistente prepara el despliegue; la persona lo ejecuta.
+
+15. **API que no pisa ni duplica** ([architecture.md §4](architecture.md)): límite de peticiones en lo que se puede abusar, `row_version` contra la edición simultánea, `Idempotency-Key` en lo que cobra, envía o confirma. Momentos en UTC (`timestamptz`) y días como `date`; "hoy" según la zona de la organización.
 
 ## Reglas de trabajo por hito (resumen)
 

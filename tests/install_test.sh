@@ -36,7 +36,7 @@ check "instala en una ruta con espacios" run_install --target "$PROJECT" --tools
 check "copia las normas" test -f "$NORMS/naming.md"
 check "copia las skills de Claude Code" test -f "$PROJECT/.claude/skills/std-milestone/SKILL.md"
 check "no instala herramientas que no se pidieron" not test -e "$PROJECT/.cursor"
-for document in context business_rules plan changelog current_stage; do
+for document in context business_rules plan changelog current_stage runbook; do
   check "crea docs/$document.md" test -f "$PROJECT/docs/$document.md"
 done
 check "el manifiesto guarda las herramientas" has_text "$MANIFEST" "tools=claude"

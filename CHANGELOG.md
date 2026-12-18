@@ -1,5 +1,32 @@
 # Changelog
 
+## 1.6.0 — 2026-12-18
+
+**Operación: norma nueva `standards/operations.md`**
+- Estado del servicio, logs en JSON, `request_id`, métricas y alertas, tareas programadas, backups con prueba de restauración, despliegue, vuelta atrás e incidentes.
+- Los cambios de base van en pasos compatibles con la versión anterior. La bajada de una migración no se corre en un entorno con datos reales.
+- El asistente prepara y verifica; la persona despliega.
+- `levels.md` dice qué parte pide cada nivel.
+
+**Skill nueva `std-bugfix`:** corrige un error en orden: reproducirlo, encontrar la causa, escribir un test que falle, corregir lo mínimo y revisar si dañó datos.
+
+**API y fechas (`architecture.md §4.1 a §4.4`)**
+- Límite de peticiones en login, recuperación, enlaces públicos, envíos, subidas y exportaciones: 429 `rate_limited`.
+- Edición simultánea con `row_version`: 409 `stale_record`, en lugar de pisar en silencio.
+- `Idempotency-Key` en lo que cobra, envía o confirma: un doble clic no duplica.
+- Momentos en `timestamptz` (UTC) y días del calendario en `date`. "Hoy" se calcula con la zona horaria de la organización, y los tests usan un reloj fijo.
+- Al día: `database.md`, `frontend.md`, `testing.md` y las reglas de cada herramienta.
+
+**Skill nueva `std-release`:** prepara un despliegue con su orden, su backup y su vuelta atrás, y deja el registro.
+
+**Plantilla nueva `docs/runbook.md`:** entornos, responsables, backups, alertas e incidentes. Se crea al instalar; `--update` avisa si falta.
+
+**Al día:** `std-code-review`, `std-project-adoption`, `stack.md` y los perfiles (hosting, logs, despliegue, backup), las reglas de cada herramienta y el informe de adopción. README: Tutorial 9.
+
+**Corrección:** la regla de Cline decía "no commitear sin autorización" y, más abajo, que el asistente no commitea. Queda lo segundo, como en las demás herramientas.
+
+**Para actualizar un proyecto:** `--update`. `stack.md` no se toca: sumá a mano las filas nuevas de hosting, logs, despliegue y backup.
+
 ## 1.5.0 — 2026-12-15
 
 **Niveles de exigencia: `prototipo`, `interno` y `producción`**

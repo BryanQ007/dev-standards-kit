@@ -19,4 +19,5 @@ Lo que el nivel de exigencia del proyecto (`docs/standards/levels.md`) permite p
 ## Rutinas
 
 - [ ] Dependencias, Docker y runtimes: una vez por semana y al empezar cada fase, o según el nivel (`std-dependency-audit`).
+- [ ] Prueba de restauración de un backup: cada tres meses, desde el primer uso real (`docs/runbook.md`).
 - [ ] Cumplimiento del estándar: al cerrar cada fase (`std-project-adoption`).

@@ -47,7 +47,7 @@ Los nombres de archivo exactos del stack están en [stack.md §3](stack.md).
 | Dependency Injection         | El router recibe el service; el service recibe repositories y ports                                                                                                                                               |
 | DTO                          | Las filas crudas no salen del DAO/repository                                                                                                                                                                      |
 | Strategy + Adapter + Factory | Port por capacidad, adaptadores, fábrica por configuración                                                                                                                                                        |
-| App Factory                  | Una función crea la app y registra routers, handlers y middlewares                                                                                                                                                |
+| App Factory                  | Una función crea la app y registra routers, handlers y middlewares (incluido el de `request_id`)                                                                                                                                                |
 
 ## 5. Errores y respuestas
 
@@ -62,6 +62,7 @@ class ValidationError(DomainError): code = "validation_error"; status = 400
 - Toda respuesta: `{"data": T | None, "error": {"code", "message", "details"} | None}`.
 - Cada regla rechazada lleva su `code` propio (`reason_required`, `has_active_dependents`, `duplicate_document`).
 - Un recurso de otra organización responde **404**, como si no existiera.
+- Un error no previsto se registra completo con su `request_id` y responde 500 `internal_error`, sin detalle técnico ([operations.md §3](operations.md)).
 - Los errores de la base (constraints, excepciones de triggers) se traducen a errores de dominio en un solo lugar.
 
 ## 6. Ejemplo mínimo (Python)

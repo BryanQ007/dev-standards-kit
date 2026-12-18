@@ -41,7 +41,7 @@ try {
   Test-That "instala en una ruta con espacios" (Test-Path "$Norms\naming.md")
   Test-That "copia las skills de Claude Code" (Test-Path "$Project\.claude\skills\std-milestone\SKILL.md")
   Test-That "no instala herramientas que no se pidieron" (-not (Test-Path "$Project\.cursor"))
-  foreach ($Document in "context", "business_rules", "plan", "changelog", "current_stage") {
+  foreach ($Document in "context", "business_rules", "plan", "changelog", "current_stage", "runbook") {
     Test-That "crea docs\$Document.md" (Test-Path "$Project\docs\$Document.md")
   }
   $ManifestBefore = [System.IO.File]::ReadAllText($Manifest)

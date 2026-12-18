@@ -19,6 +19,7 @@
 | Autenticación | JWT (proveedor externo o Passport) | |
 | Almacenamiento de archivos | S3 compatible | |
 | Contenedores | Docker Compose | |
+| Hosting, logs, métricas y alertas | A definir antes del primer despliegue | [operations.md](operations.md) |
 | Gestor de paquetes | `pnpm` (nunca `npm` ni `npx`: `pnpm exec`, `pnpm dlx`), front y back | `minimumReleaseAge` y scripts de instalación bloqueados (security.md §8) |
 | Antigüedad mínima de una versión nueva | 7 días | Paquetes e imágenes de Docker |
 
@@ -65,6 +66,7 @@
 | SQL de una migración | `pnpm exec prisma migrate diff …` / `pnpm exec prisma migrate dev --create-only` |
 | Levantar el entorno | `docker compose up -d` |
 | Versión de la base (última migración) | `select migration_name, finished_at from _prisma_migrations order by finished_at desc limit 1;` |
+| Desplegar · volver atrás · backup · restauración | A definir antes del primer despliegue (procedimiento `std-release`) |
 | Auditoría de dependencias | `pnpm audit --prod` · `docker scout cves <imagen>` (procedimiento `std-dependency-audit`) |
 | Fecha de publicación de una versión | `pnpm view <paquete>@<versión> time --json` |
 

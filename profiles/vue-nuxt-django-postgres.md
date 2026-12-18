@@ -19,6 +19,7 @@
 | Autenticación | JWT (SimpleJWT o proveedor externo) | |
 | Almacenamiento de archivos | S3 compatible (django-storages) | |
 | Contenedores | Docker Compose | |
+| Hosting, logs, métricas y alertas | A definir antes del primer despliegue | [operations.md](operations.md) |
 | Gestor de paquetes JS | `pnpm` (nunca `npm` ni `npx`: `pnpm exec`, `pnpm dlx`) | Con `minimumReleaseAge` y scripts de instalación bloqueados (security.md §8) |
 | Gestor de paquetes del backend | `uv` (lockfile `uv.lock`) | Antigüedad mínima con `exclude-newer` |
 | Antigüedad mínima de una versión nueva | 7 días | Paquetes e imágenes de Docker |
@@ -65,6 +66,7 @@
 | SQL de una migración | `python manage.py sqlmigrate <app> <NNNN>` |
 | Levantar el entorno | `docker compose up -d` |
 | Versión de la base (última migración) | `select app, name, applied from django_migrations order by applied desc limit 5;` |
+| Desplegar · volver atrás · backup · restauración | A definir antes del primer despliegue (procedimiento `std-release`) |
 | Auditoría de dependencias | `pnpm audit --prod` (frontend) · `docker compose run --rm backend uv run pip-audit` · `docker scout cves <imagen>` (procedimiento `std-dependency-audit`) |
 | Fecha de publicación de una versión | `pnpm view <paquete>@<versión> time --json` · `https://pypi.org/pypi/<paquete>/<versión>/json` (`upload_time`) |
 

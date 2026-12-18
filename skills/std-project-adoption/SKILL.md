@@ -34,8 +34,10 @@ Las normas están en **`docs/standards/`** (empezando por `README.md` y `stack.m
    | Dependencias | `security.md §8` | npm/npx en vez de pnpm · lockfiles · versiones jóvenes, vulnerables o comprometidas · imágenes `latest` · runtimes sin soporte |
    | Base de datos | `database.md` | **tabla de control de versión** (¿se sabe cuál fue la última migración corrida en cada entorno?) · cambios hechos a mano fuera de migraciones · **normalización** (listas en columnas, columnas repetidas, datos copiados, muchos a muchos sin tabla intermedia, FK polimórficas, JSON con datos relacionales) · enums de negocio · estados sin catálogo, sin transiciones ni histórico · borrados físicos · aislamiento por organización / RLS |
    | Arquitectura y backend | `architecture.md`, `backend.md` | capas salteadas · reglas de negocio fuera de los services · DAO sin filtro de organización · errores sin `code` · integraciones sin puerto o con éxitos simulados |
+   | API y fechas | `architecture.md §4` | login y enlaces públicos sin límite · ediciones que se pisan · cobros o envíos que se duplican · `timestamp` sin zona · vencimientos guardados como momento |
    | Frontend | `frontend.md`, `design-system.md`, `responsive.md` | lógica o `fetch` en la vista · colores fuera del tema · `*-foreground` sobre fondos tenues · modales anidados · scroll horizontal en 390 px · falta de estados de carga, vacío y error |
    | Tests | `testing.md` | reglas sin test · tests que dependen del `.env` · datos no sintéticos |
+   | Operación | `operations.md` | **¿hay backup y se restauró alguno?** · ¿se sabe volver a la versión anterior? · control de estado · logs sin `request_id` o con datos personales · alertas sin responsable · `docs/runbook.md` |
    | Nombres | `naming.md` | nombres genéricos (`data`, `res`, `get`) |
    | Documentación y proceso | `workflow.md`, `flows.md` | ¿hay `docs/` con reglas, flujos y specs? ¿plan, changelog y estado actual? ¿la documentación dice qué está construido y qué es diseño? |
 
@@ -49,7 +51,7 @@ Las normas están en **`docs/standards/`** (empezando por `README.md` y `stack.m
    - **Excepciones aceptadas**, con su motivo.
 6. **Plan de adaptación por hitos**, que se agrega a `docs/plan.md` como una fase propia, con hitos de ≤ 5 archivos de trabajo. El orden recomendado:
    1. **Urgente:** secretos, datos personales, dependencias comprometidas o vulnerables.
-   2. **Red de seguridad:** comandos de verificación que corren, tests de lo que se va a tocar, tabla de control de versión de la base y su consulta.
+   2. **Red de seguridad:** un backup restaurado con éxito si hay datos reales, comandos de verificación que corren, tests de lo que se va a tocar, tabla de control de versión de la base y su consulta.
    3. **Controles automáticos** (`--ci` del kit): pre-commit y CI, con lo heredado anotado en `.githooks/exceptions.txt`. Se borra cada excepción al corregirla.
    4. **Proceso:** `docs/` mínimo (estado actual, plan, changelog, reglas), pnpm y lockfiles.
    5. **Base de datos:** normalización y estados, con migraciones nuevas que mueven los datos sin perderlos (bajas lógicas e historial).

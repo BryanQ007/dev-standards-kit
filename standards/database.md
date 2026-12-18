@@ -35,7 +35,8 @@
 
 ## 3. Columnas estándar
 
-- **Negocio:** `id`, `organization_id`, `created_at`, `updated_at`, `created_by`, `updated_by`, `is_active`.
+- **Negocio:** `id`, `organization_id`, `created_at`, `updated_at`, `created_by`, `updated_by`, `is_active`, y `row_version` si se edita desde pantallas ([architecture.md §4.2](architecture.md)).
+- **Fechas:** un momento es `timestamptz` (UTC); un día del calendario es `date`. Nunca `timestamp` sin zona ([architecture.md §4.4](architecture.md)).
 - **Catálogo:** `id`, `code`, `name`, `description`, `sort_order`, `is_active` (+ `is_terminal` si es de estados).
 - **Montos:** entero (`bigint`) en la unidad mínima de la moneda + `currency_id`. Nunca `float`.
 - **Período mensual:** `text` con `check (period ~ '^\d{4}-(0[1-9]|1[0-2])$')`.
@@ -149,6 +150,7 @@ create table invoice_status_history (
   - que no quede ninguna tabla sin seguridad de filas.
 - Un cambio que no toca la base se aclara como tal: "no hay SQL que ejecutar".
 - **Compatibilidad del orden de despliegue:** si el código nuevo lee una columna que agrega una migración, ese código se publica **después** de correrla (o se parte el hito).
+- **La bajada es para la base descartable y el desarrollo.** En un entorno con datos reales se corrige con una migración nueva; los cambios que quitan o renombran van en pasos compatibles ([operations.md §7 y §8](operations.md)).
 - Seeders: SQL separado del esquema, **idempotentes**, en un solo bloque transaccional; solo datos ficticios de demostración, nunca personales reales. Avisan con un resumen al final.
 
 ### 9.1 Control de versión de la base
