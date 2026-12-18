@@ -8,6 +8,13 @@
 - El asistente prepara y verifica; la persona despliega.
 - `levels.md` dice qué parte pide cada nivel.
 
+**Contenedores: norma nueva `standards/containers.md`**
+- El armado lo elige la persona: **separado** (frontend, backend, worker, y en local base y almacenamiento) o **monolítico** (el backend sirve el frontend). El asistente lo pregunta antes del primer `Dockerfile` y queda en `stack.md §1.1`, con cada servicio y su imagen.
+- Imágenes solo oficiales o de editores verificados, con versión exacta, digest y la antigüedad mínima.
+- `Dockerfile` por etapas, usuario sin privilegios, `.dockerignore` y ningún secreto en las capas.
+- La misma imagen en todos los entornos, con un `compose` por entorno; los entornos no comparten base, volúmenes ni credenciales. Base y almacenamiento sin puerto público.
+- Al día: `security.md §8.2`, `levels.md`, `std-stack-setup`, `std-dependency-audit`, `std-code-review`, `std-project-adoption`, los perfiles y las reglas de cada herramienta. README: Tutorial 10.
+
 **Skill nueva `std-bugfix`:** corrige un error en orden: reproducirlo, encontrar la causa, escribir un test que falle, corregir lo mínimo y revisar si dañó datos.
 
 **API y fechas (`architecture.md §4.1 a §4.4`)**
@@ -25,7 +32,7 @@
 
 **Corrección:** la regla de Cline decía "no commitear sin autorización" y, más abajo, que el asistente no commitea. Queda lo segundo, como en las demás herramientas.
 
-**Para actualizar un proyecto:** `--update`. `stack.md` no se toca: sumá a mano las filas nuevas de hosting, logs, despliegue y backup.
+**Para actualizar un proyecto:** `--update`. `stack.md` no se toca: sumá a mano las filas nuevas de hosting, logs, despliegue y backup, el armado de contenedores y la tabla §1.1.
 
 ## 1.5.0 — 2026-12-15
 

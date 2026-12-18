@@ -32,6 +32,7 @@ Solo lo de esta tabla. En estos temas, la tabla gana sobre la norma del área; e
 | Revisión de pantallas ([responsive.md](responsive.md)) | 390 y 1280 px | 390, 768 y 1280 px | 390, 768 y 1280 px |
 | Rutina de dependencias ([security.md §8.4](security.md)) | Al agregar o actualizar un paquete | + una vez por mes y antes de desplegar | + una vez por semana y al empezar cada fase |
 | Auditoría de seguridad ([security.md §7](security.md)) | No hace falta | Antes de habilitar el acceso | Según la norma |
+| Contenedores ([containers.md](containers.md)) | §1 y §2: armado acordado e imágenes confiables; ningún secreto en la imagen | + §3 a §6 | Todo `containers.md` |
 | Operación ([operations.md](operations.md)) | §1 a §3: estado, logs y `request_id` | + backups restaurados, vuelta atrás y runbook (§5 a §9) | Todo `operations.md` |
 
 ## 3. Qué no se ajusta nunca

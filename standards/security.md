@@ -126,7 +126,8 @@ Un paquete comprometido entra por una instalación normal. Por eso las dependenc
 - **Imágenes de Docker:**
   - la base con versión exacta (`node:22.11-alpine`, nunca `latest`) y, cuando se puede, **fijada por digest** (`@sha256:…`);
   - la versión elegida tiene la antigüedad mínima;
-  - dentro del Dockerfile, el mismo gestor y el mismo lockfile que en el proyecto.
+  - dentro del Dockerfile, el mismo gestor y el mismo lockfile que en el proyecto;
+  - de dónde salen, cómo se arma el `Dockerfile` y un `compose` por entorno: [containers.md](containers.md).
 - **Runtimes** (Node.js, Python, motor de base): una versión con soporte (LTS o mantenida), declarada en `stack.md` y en las imágenes.
 
 ### 8.3 Antigüedad mínima

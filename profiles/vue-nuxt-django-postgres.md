@@ -18,7 +18,7 @@
 | Migraciones | Migraciones de Django | |
 | Autenticación | JWT (SimpleJWT o proveedor externo) | |
 | Almacenamiento de archivos | S3 compatible (django-storages) | |
-| Contenedores | Docker Compose | |
+| Contenedores | Docker Compose · armado `<separado / monolítico>` | Lo elige la persona ([containers.md §1](containers.md)) |
 | Hosting, logs, métricas y alertas | A definir antes del primer despliegue | [operations.md](operations.md) |
 | Gestor de paquetes JS | `pnpm` (nunca `npm` ni `npx`: `pnpm exec`, `pnpm dlx`) | Con `minimumReleaseAge` y scripts de instalación bloqueados (security.md §8) |
 | Gestor de paquetes del backend | `uv` (lockfile `uv.lock`) | Antigüedad mínima con `exclude-newer` |

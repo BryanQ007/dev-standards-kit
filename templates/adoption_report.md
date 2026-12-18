@@ -36,6 +36,7 @@ Secretos versionados, datos personales reales, dependencias comprometidas o vuln
 | API y fechas | `architecture.md §4` | % | Límites, edición simultánea, duplicados, zonas horarias |
 | Frontend y diseño | `frontend.md`, `design-system.md`, `responsive.md` | % | |
 | Tests | `testing.md` | % | |
+| Contenedores | `containers.md` | % | ¿Armado acordado? ¿Imágenes confiables y sin root? |
 | Operación | `operations.md` | % | ¿Backup restaurado alguna vez? ¿Vuelta atrás probada? ¿Runbook? |
 | Nombres | `naming.md` | % | |
 | Documentación y proceso | `workflow.md`, `flows.md` | % | |

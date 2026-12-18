@@ -30,7 +30,7 @@ Las tecnologías concretas de cada caja están en [stack.md §1](stack.md).
 ├─ <frontend>/         app cliente
 ├─ <backend>/          API (puede vivir en su propio repo)
 ├─ CLAUDE.md · AGENTS.md · .cursor/ · .github/ …   puentes por herramienta → docs/standards/
-└─ entorno local (p. ej. docker-compose)
+└─ Dockerfile por pieza y compose por entorno (containers.md)
 ```
 
 Frontend y backend se comunican **solo** por el contrato HTTP (§4). El tipo de los datos del frontend se genera desde la especificación del API (OpenAPI u otra) cuando el stack lo permite.

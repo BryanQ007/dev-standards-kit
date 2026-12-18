@@ -12,7 +12,7 @@ La norma es **`docs/standards/security.md §8`**. Los comandos, el gestor de paq
 1. **Inventario** (solo lectura):
    - cada `package.json` con su lockfile. Si hay `package-lock.json` o `yarn.lock`, anotar que hay que mudar a pnpm (`security.md §8.1`);
    - los archivos de dependencias del backend (`pyproject.toml`, `uv.lock`, `requirements*.txt`, u otros según el stack);
-   - cada `Dockerfile` y `docker-compose*.yml`: imagen base, versión, digest y qué gestor usa al instalar;
+   - cada `Dockerfile` y `compose*.yaml`: imagen base, versión, digest, fuente (oficial o verificada, `containers.md §2`) y qué gestor usa al instalar;
    - los runtimes: versión de Node.js, Python o el que corresponda, en el stack y en las imágenes.
 2. **Configuración de pnpm:**
    - versión exacta en `packageManager` (`package.json`), la misma en CI y Docker;

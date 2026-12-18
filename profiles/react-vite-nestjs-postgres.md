@@ -18,7 +18,7 @@
 | Migraciones | Prisma Migrate / migraciones de TypeORM | |
 | Autenticación | JWT (proveedor externo o Passport) | |
 | Almacenamiento de archivos | S3 compatible | |
-| Contenedores | Docker Compose | |
+| Contenedores | Docker Compose · armado `<separado / monolítico>` | Lo elige la persona ([containers.md §1](containers.md)) |
 | Hosting, logs, métricas y alertas | A definir antes del primer despliegue | [operations.md](operations.md) |
 | Gestor de paquetes | `pnpm` (nunca `npm` ni `npx`: `pnpm exec`, `pnpm dlx`), front y back | `minimumReleaseAge` y scripts de instalación bloqueados (security.md §8) |
 | Antigüedad mínima de una versión nueva | 7 días | Paquetes e imágenes de Docker |

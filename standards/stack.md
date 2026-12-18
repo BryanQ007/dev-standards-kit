@@ -21,12 +21,24 @@
 | Autenticación | `<proveedor y formato del token>` | |
 | Almacenamiento de archivos | `<S3 compatible / proveedor>` | |
 | Notificaciones y eventos | `<outbox + worker / broker (Kafka, RabbitMQ…) / —>` | Redis: `<no / caché · rate limiting · locks>` · criterio: [architecture.md §7.1](architecture.md) |
-| Contenedores | `<Docker Compose / —>` | |
+| Contenedores | `<Docker Compose / —>` · armado `<separado / monolítico>` | Lo elige la persona ([containers.md §1](containers.md)); servicios en §1.1 |
 | Hosting y despliegue | `<plataforma y cómo se publica una imagen>` | [operations.md §7](operations.md) |
 | Logs, métricas y alertas | `<dónde se ven; librería de logs en JSON>` | [operations.md §2 y §4](operations.md) |
 | Gestor de paquetes JS | `pnpm` (nunca `npm` ni `npx`: `pnpm exec`, `pnpm dlx`) | Con `minimumReleaseAge` y scripts de instalación bloqueados ([security.md §8](security.md)) |
 | Gestor de paquetes del backend | `<p. ej. uv / poetry / pip con --require-hashes / pnpm / Maven>` | Con lockfile; antigüedad mínima si lo permite (`uv --exclude-newer`) |
 | Antigüedad mínima de una versión nueva | `<p. ej. 7 días>` | Ningún paquete ni imagen más nuevo que esto |
+
+### 1.1 Servicios de contenedores
+
+Una fila por contenedor ([containers.md](containers.md)). Sin contenedores, `—`.
+
+| Servicio | Imagen base (versión y digest) | Entornos | Puerto publicado |
+|---|---|---|---|
+| `<frontend>` | `<p. ej. node:24.11-alpine@sha256:…>` | `<dev · test · prod>` | `<3000 / solo vía proxy>` |
+| `<backend>` | `<…>` | `<…>` | `<ninguno fuera de dev>` |
+| `<worker>` | `<misma imagen que backend / —>` | `<…>` | ninguno |
+| `<base>` | `<p. ej. postgres:16.6-alpine@sha256:…>` | `<dev · test>` (en prod, `<gestionada / contenedor con volumen>`) | `127.0.0.1` en dev |
+| `<almacenamiento>` | `<emulador compatible / —>` | `<dev · test>` | `127.0.0.1` en dev |
 
 ## 2. Carpetas
 

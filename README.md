@@ -19,6 +19,7 @@ dev-standards-kit/
 │  ├─ security.md       secretos, permisos, enlaces públicos, auditoría, cadena de suministro (pnpm)
 │  ├─ levels.md         niveles de exigencia: prototipo, interno, producción
 │  ├─ operations.md     estado, logs, métricas, backups, despliegue, vuelta atrás, incidentes
+│  ├─ containers.md     armado (separado o monolítico), imágenes confiables, Dockerfile, compose por entorno
 │  ├─ testing.md · flows.md · naming.md · workflow.md (hitos, documentación, commits)
 ├─ profiles/         stacks listos para usar como stack.md
 │  ├─ nextjs-fastapi-postgres.md · react-vite-nestjs-postgres.md · vue-nuxt-django-postgres.md
@@ -524,6 +525,24 @@ La norma es `operations.md`. Responde tres preguntas: ¿anda?, ¿qué pasó?, ¿
 3. **Si algo falla** y hay personas afectadas, primero se vuelve atrás y después se investiga. El `request_id` que muestra la pantalla lleva a los logs de esa petición.
 
 Si el proyecto ya tenía el kit, `--update` trae la norma y la skill, y avisa que falta `docs/runbook.md`. Para crearlo, copiá `templates/docs/runbook.md` del kit.
+
+---
+
+## Tutorial 10 — Armar los contenedores
+
+La norma es `containers.md`.
+
+1. **Elegí el armado** antes del primer `Dockerfile`. El asistente te lo pregunta (con `std-stack-setup` o al pedirle el primer contenedor):
+   - **separado:** un contenedor para el frontend, otro para el backend, otro para el worker si hay, y en local la base y el almacenamiento si se usa. Es la propuesta por defecto;
+   - **monolítico:** una sola imagen donde el backend sirve el frontend ya compilado. Conviene en un prototipo o un sistema interno chico.
+
+   En los dos, la base y el almacenamiento van en su propio contenedor.
+2. **Anotalo en `stack.md §1.1`:** cada servicio, su imagen base con versión y digest, en qué entornos corre y qué puerto publica.
+3. **Imágenes:** oficiales o de un editor verificado, nunca de una cuenta desconocida ni `latest`.
+4. **Un `compose` por entorno** (`compose.dev.yaml`, `compose.test.yaml`, el de producción o el manifiesto de la plataforma) sobre **la misma imagen**. Los entornos no comparten base, volúmenes ni credenciales.
+5. Antes de cerrar el hito, recorré la checklist de `containers.md §8`.
+
+En un proyecto que ya tiene contenedores, `std-project-adoption` revisa el armado y anota lo que falta como hitos.
 
 ---
 

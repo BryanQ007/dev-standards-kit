@@ -22,6 +22,7 @@ Punto de entrada **único y neutral**. Son archivos Markdown planos: los lee cua
 | Flujos | [flows.md](flows.md) | se documenta o cambia un comportamiento en `docs/flows/` (estados, pantallas, pasos función → HTTP → base, diagramas) |
 | Nombres | [naming.md](naming.md) | siempre: aplica a todo el código |
 | Seguridad | [security.md](security.md) | siempre: secretos, datos personales, permisos y acciones críticas |
+| Contenedores | [containers.md](containers.md) | se crea o cambia un `Dockerfile`, un `compose` o la imagen base |
 | Operación | [operations.md](operations.md) | se agregan logs, jobs o controles de estado, se despliega, o algo falla en un entorno |
 | Proceso de trabajo | [workflow.md](workflow.md) | se planifica, se cierra un hito o se hace un commit |
 
@@ -53,6 +54,8 @@ Valen para todos los niveles. El **nivel** del proyecto (`stack.md §1`; sin dec
 14. **Operable desde el primer uso real** ([operations.md](operations.md)): logs con `request_id` y sin datos personales, backup **restaurado** al menos una vez y vuelta atrás conocida antes de desplegar. El asistente prepara el despliegue; la persona lo ejecuta.
 
 15. **API que no pisa ni duplica** ([architecture.md §4](architecture.md)): límite de peticiones en lo que se puede abusar, `row_version` contra la edición simultánea, `Idempotency-Key` en lo que cobra, envía o confirma. Momentos en UTC (`timestamptz`) y días como `date`; "hoy" según la zona de la organización.
+
+16. **Contenedores con armado acordado** ([containers.md](containers.md)): el armado (separado o monolítico) lo elige la persona y queda en `stack.md`; imágenes oficiales o verificadas con versión exacta; sin root ni secretos en la imagen; la misma imagen en todos los entornos.
 
 ## Reglas de trabajo por hito (resumen)
 

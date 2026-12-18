@@ -37,6 +37,7 @@ Las normas están en **`docs/standards/`** (empezando por `README.md` y `stack.m
    | API y fechas | `architecture.md §4` | login y enlaces públicos sin límite · ediciones que se pisan · cobros o envíos que se duplican · `timestamp` sin zona · vencimientos guardados como momento |
    | Frontend | `frontend.md`, `design-system.md`, `responsive.md` | lógica o `fetch` en la vista · colores fuera del tema · `*-foreground` sobre fondos tenues · modales anidados · scroll horizontal en 390 px · falta de estados de carga, vacío y error |
    | Tests | `testing.md` | reglas sin test · tests que dependen del `.env` · datos no sintéticos |
+   | Contenedores | `containers.md` | ¿el armado está acordado y anotado? · imágenes de fuentes confiables, con versión exacta y digest · contenedores como root · secretos o `.env` en la imagen · base expuesta · entornos que comparten base o volumen |
    | Operación | `operations.md` | **¿hay backup y se restauró alguno?** · ¿se sabe volver a la versión anterior? · control de estado · logs sin `request_id` o con datos personales · alertas sin responsable · `docs/runbook.md` |
    | Nombres | `naming.md` | nombres genéricos (`data`, `res`, `get`) |
    | Documentación y proceso | `workflow.md`, `flows.md` | ¿hay `docs/` con reglas, flujos y specs? ¿plan, changelog y estado actual? ¿la documentación dice qué está construido y qué es diseño? |
