@@ -20,6 +20,10 @@
 | Almacenamiento de archivos | S3 compatible | |
 | Contenedores | Docker Compose · armado `<separado / monolítico>` | Lo elige la persona ([containers.md §1](containers.md)) |
 | Hosting, logs, métricas y alertas | A definir antes del primer despliegue | [operations.md](operations.md) |
+| Tests en el navegador | Playwright, en `<frontend>/e2e/` | [testing.md §5](testing.md) |
+| Accesibilidad | `eslint-plugin-jsx-a11y` · `@axe-core/playwright` | [accessibility.md](accessibility.md) |
+| Límites del código | Reglas de ESLint · `dependency-cruiser` (front y back) | [code-design.md §6](code-design.md) |
+| Presupuestos de rendimiento | p95 lectura 300 ms · escritura 800 ms · JS inicial por ruta 200 KB | [performance.md](performance.md) |
 | Gestor de paquetes | `pnpm` (nunca `npm` ni `npx`: `pnpm exec`, `pnpm dlx`), front y back | `minimumReleaseAge` y scripts de instalación bloqueados (security.md §8) |
 | Antigüedad mínima de una versión nueva | 7 días | Paquetes e imágenes de Docker |
 
@@ -42,9 +46,13 @@
 | Norma | En este proyecto |
 |---|---|
 | Vista sin lógica + lógica aparte | `X.tsx` + `useX.ts` (+ `X.types.ts`, `X.styles.ts`, `parts/`, `index.ts`) |
+| Funciones puras del frontend | `X.utils.ts` · `features/<mod>/utils/` |
 | Service del frontend | `features/<mod>/services/<mod>.service.ts` sobre un `ApiClient` (fetch o axios) |
 | Router / controller | `<mod>.controller.ts` |
 | Service | `<mod>.service.ts` (`@Injectable`) |
+| Reglas puras | `<mod>.rules.ts` (funciones exportadas, sin inyección) |
+| Handler por caso de uso | `handlers/<accion>.handler.ts` · `queries/` (provider con `handle`), cuando el service pasa de unas 5 operaciones |
+| Unit of work | `prisma.$transaction(…)` o `DataSource.transaction(…)` detrás de un provider `UnitOfWork` |
 | Repository / DAO | `<mod>.repository.ts` (sobre Prisma/TypeORM) |
 | DTO | `dto/*.dto.ts` con `class-validator` |
 | Inyección de dependencias | Módulos y providers de Nest |
@@ -63,6 +71,9 @@
 | Tests unitarios | `pnpm run test` |
 | Integración de un módulo | `pnpm run test:e2e -- <mod>` |
 | Suite completa | `pnpm run test && pnpm run test:e2e` |
+| Tests en el navegador | `pnpm exec playwright test` |
+| Límites entre módulos | `pnpm exec depcruise src` (front y back) |
+| Tamaño del bundle | `pnpm exec vite build` + `rollup-plugin-visualizer` |
 | SQL de una migración | `pnpm exec prisma migrate diff …` / `pnpm exec prisma migrate dev --create-only` |
 | Levantar el entorno | `docker compose up -d` |
 | Versión de la base (última migración) | `select migration_name, finished_at from _prisma_migrations order by finished_at desc limit 1;` |
@@ -75,6 +86,8 @@
 - Las variables `VITE_*` se incrustan al compilar y llegan al navegador: nunca secretos.
 - Sin RLS en la base, el filtro por organización en el repository es la **única** barrera: cubrirlo con tests de aislamiento.
 - Docker: después de reconstruir una imagen, recrear el contenedor.
+- Límites de funciones ([code-design.md §6](code-design.md)): `complexity`, `max-params`, `max-depth` y `max-lines-per-function` en ESLint, front y back.
+- Los tests en el navegador van en `<frontend>/e2e/`; los `test:e2e` de Nest son los de integración del API.
 
 ## 6. Idioma
 

@@ -65,7 +65,7 @@ Button/
 - Variantes estándar: `variant` (`primary | secondary | outline | ghost | destructive`) y `size` (`sm | md | lg`, más `icon`).
 - Props booleanas con `is`/`has` (`isLoading`, `isFullWidth`); los botones usan `type="button"` por defecto.
 - Compound components: `Card.Header`, `Card.Body`, `Modal.Footer`.
-- Accesibles: foco visible (`ring`), `aria-*`, contraste AA.
+- Accesibles: foco visible (`ring`), `aria-*`, contraste AA ([accessibility.md](accessibility.md)).
 - **El UI kit no conoce el dominio:** nada de nombres de negocio dentro de `components/ui/`.
 - Componentes base recomendados: `Button`, `Input`, `Select`, `FormField`, `Card`, `Modal`, `DataTable`, `StatCard`, `FilterMenu`, `ActiveFilterChips`, `CriticalActionConfirm`.
 

@@ -92,6 +92,7 @@ Si algo no se puede probar a mano todavía (p. ej. falta una herramienta de desa
 | Base | migración probada en una base descartable (nueva y desde la versión anterior); SQL entregado |
 | Frontend | formato, lint y tipos ([stack.md §4](stack.md)); revisión en 390 / 768 / 1280 px |
 | Docker | si cambió la imagen: reconstruir **y recrear** el contenedor; comprobar que queda `healthy` ([containers.md §8](containers.md)) |
+| Navegador | si el hito toca un flujo crítico: sus tests en el navegador ([testing.md §5](testing.md)) |
 | Dependencias | si cambiaron: antigüedad mínima, auditoría y lockfile ([security.md §8](security.md)); antes de desplegar, la rutina completa |
 
 Si algo falla, se informa con la salida y el hito no se da por hecho.

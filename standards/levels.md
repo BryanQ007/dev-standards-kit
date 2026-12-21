@@ -27,12 +27,14 @@ Solo lo de esta tabla. En estos temas, la tabla gana sobre la norma del área; e
 | Documentos antes del código ([workflow.md §1](workflow.md)) | `context.md` y las reglas `RN-xx` que se implementan | + el flujo de lo que se toca | Todos |
 | Archivos de trabajo por hito ([workflow.md §2](workflow.md)) | Hasta 10 | Hasta 5 | Hasta 5 |
 | Changelog | Una línea por hito | Completo | Completo |
-| Tests ([testing.md](testing.md)) | Unitario de cada `RN-xx` | + integración de las acciones críticas y del aislamiento entre organizaciones | Todo `testing.md` |
+| Tests ([testing.md](testing.md)) | Unitario de cada `RN-xx` | + integración de las acciones críticas y del aislamiento entre organizaciones, y el flujo principal en el navegador | Todo `testing.md` |
 | Histórico de estados por trigger ([database.md](database.md)) | Se puede posponer | Completo | Completo |
 | Revisión de pantallas ([responsive.md](responsive.md)) | 390 y 1280 px | 390, 768 y 1280 px | 390, 768 y 1280 px |
 | Rutina de dependencias ([security.md §8.4](security.md)) | Al agregar o actualizar un paquete | + una vez por mes y antes de desplegar | + una vez por semana y al empezar cada fase |
 | Auditoría de seguridad ([security.md §7](security.md)) | No hace falta | Antes de habilitar el acceso | Según la norma |
 | Contenedores ([containers.md](containers.md)) | §1 y §2: armado acordado e imágenes confiables; ningún secreto en la imagen | + §3 a §6 | Todo `containers.md` |
+| Rendimiento ([performance.md](performance.md)) | §1: paginación, sin consultas en bucles, índices y timeouts | + §2 a §4 | + presupuestos medidos (§5) antes del primer uso real |
+| Accesibilidad ([accessibility.md](accessibility.md)) | Elementos nativos, teclado y labels | Todo §1, con linter y analizador | + revisión con lector de pantalla (§3) |
 | Operación ([operations.md](operations.md)) | §1 a §3: estado, logs y `request_id` | + backups restaurados, vuelta atrás y runbook (§5 a §9) | Todo `operations.md` |
 
 ## 3. Qué no se ajusta nunca
@@ -45,7 +47,7 @@ Corregirlo después cuesta más que hacerlo bien desde el principio, o el daño 
 - bajas lógicas, base normalizada y migraciones aplicadas inmutables, con su versión registrada;
 - integraciones sin éxitos simulados;
 - pnpm, lockfile y antigüedad mínima de las versiones;
-- 200 líneas por archivo y nombres descriptivos;
+- 200 líneas por archivo, funciones dentro de los límites de `code-design.md`, ningún import al interior de otro módulo y nombres descriptivos;
 - commits a nombre de la persona.
 
 ## 4. Lo que se pospone queda anotado

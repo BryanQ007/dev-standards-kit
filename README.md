@@ -20,6 +20,8 @@ dev-standards-kit/
 │  ├─ levels.md         niveles de exigencia: prototipo, interno, producción
 │  ├─ operations.md     estado, logs, métricas, backups, despliegue, vuelta atrás, incidentes
 │  ├─ containers.md     armado (separado o monolítico), imágenes confiables, Dockerfile, compose por entorno
+│  ├─ code-design.md    funciones chicas, reglas puras, handlers, límites entre módulos
+│  ├─ performance.md · accessibility.md   rendimiento y accesibilidad (WCAG 2.2 AA)
 │  ├─ testing.md · flows.md · naming.md · workflow.md (hitos, documentación, commits)
 ├─ profiles/         stacks listos para usar como stack.md
 │  ├─ nextjs-fastapi-postgres.md · react-vite-nestjs-postgres.md · vue-nuxt-django-postgres.md
@@ -200,7 +202,7 @@ Es la forma más simple: un menú en la consola pregunta qué instalar.
 3. Elegí una opción:
    ```text
    ==================================================
-     dev-standards-kit 1.6.0 · instalador
+     dev-standards-kit 1.7.0 · instalador
    ==================================================
      1. Instalar todas las skills y las reglas de las herramientas que elijas
      2. Instalar eligiendo skills y herramientas
@@ -543,6 +545,20 @@ La norma es `containers.md`.
 5. Antes de cerrar el hito, recorré la checklist de `containers.md §8`.
 
 En un proyecto que ya tiene contenedores, `std-project-adoption` revisa el armado y anota lo que falta como hitos.
+
+---
+
+## Tutorial 11 — Diseño del código, rendimiento y accesibilidad
+
+Las normas son `code-design.md`, `performance.md` y `accessibility.md`, y los tests en el navegador, `testing.md §5`.
+
+1. **Límites en el linter:** sumá a la configuración las reglas de `code-design.md §6` (en los perfiles están en §5 de `stack.md`). En un proyecto nuevo, como error. En uno que ya existe, como advertencia: contá los casos, anotalos en el plan y corregilos por hitos. El código nuevo o tocado cumple desde el primer día.
+2. **Límites entre módulos:** instalá la herramienta de `stack.md §1` (`import-linter`, `dependency-cruiser`…), con lockfile y antigüedad mínima, y escribí la regla "un módulo no importa el interior de otro". Sumá su comando al CI.
+3. **Reglas puras:** al tocar una regla `RN-xx`, pasala a una función en `rules` con su test directo; el service queda coordinando. Cuando un service pasa de unas 5 operaciones, se parte en handlers por caso de uso (`backend.md §3.1`), como un hito propio.
+4. **Tests en el navegador:** instalá la herramienta de `stack.md §1` y empezá por el flujo principal (iniciar sesión → crear → ver en el listado). Sumá el analizador de accesibilidad en cada pantalla que recorren.
+5. **Antes del primer uso real:** medí los presupuestos de rendimiento sobre el build de producción y recorré el flujo principal solo con teclado y con un lector de pantalla.
+
+Qué pide cada nivel: `levels.md §2`.
 
 ---
 

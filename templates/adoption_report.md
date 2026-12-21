@@ -33,9 +33,12 @@ Secretos versionados, datos personales reales, dependencias comprometidas o vuln
 | Base de datos: normalización | `database.md §4` | % | Listas en columnas, muchos a muchos sin tabla intermedia, datos copiados, JSON relacional |
 | Base de datos: estados | `database.md §6` | % | Catálogo, transiciones, histórico |
 | Arquitectura y backend | `architecture.md`, `backend.md` | % | |
+| Diseño del código | `code-design.md` | % | Funciones fuera de los límites, imports cruzados, ciclos |
 | API y fechas | `architecture.md §4` | % | Límites, edición simultánea, duplicados, zonas horarias |
 | Frontend y diseño | `frontend.md`, `design-system.md`, `responsive.md` | % | |
-| Tests | `testing.md` | % | |
+| Tests | `testing.md` | % | ¿Tests en el navegador de los flujos críticos? |
+| Rendimiento | `performance.md` | % | Listados sin paginar, consultas en bucles, índices |
+| Accesibilidad | `accessibility.md` | % | Teclado, labels, contraste |
 | Contenedores | `containers.md` | % | ¿Armado acordado? ¿Imágenes confiables y sin root? |
 | Operación | `operations.md` | % | ¿Backup restaurado alguna vez? ¿Vuelta atrás probada? ¿Runbook? |
 | Nombres | `naming.md` | % | |

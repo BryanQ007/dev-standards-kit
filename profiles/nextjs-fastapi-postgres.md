@@ -20,6 +20,10 @@
 | Almacenamiento de archivos | S3 compatible (SeaweedFS local / Supabase Storage) | |
 | Contenedores | Docker Compose · armado `<separado / monolítico>` | Lo elige la persona ([containers.md §1](containers.md)) |
 | Hosting, logs, métricas y alertas | A definir antes del primer despliegue | [operations.md](operations.md) |
+| Tests en el navegador | Playwright, en `<frontend>/e2e/` | [testing.md §5](testing.md) |
+| Accesibilidad | `eslint-plugin-jsx-a11y` · `@axe-core/playwright` | [accessibility.md](accessibility.md) |
+| Límites del código | Reglas de ruff y ESLint · `import-linter` (backend) · `dependency-cruiser` (frontend) | [code-design.md §6](code-design.md) |
+| Presupuestos de rendimiento | p95 lectura 300 ms · escritura 800 ms · JS inicial por ruta 200 KB | [performance.md](performance.md) |
 | Gestor de paquetes JS | `pnpm` (nunca `npm` ni `npx`: `pnpm exec`, `pnpm dlx`) | Con `minimumReleaseAge` y scripts de instalación bloqueados (security.md §8) |
 | Gestor de paquetes del backend | `uv` (lockfile `uv.lock`) | Antigüedad mínima con `exclude-newer` |
 | Antigüedad mínima de una versión nueva | 7 días | Paquetes e imágenes de Docker |
@@ -43,9 +47,13 @@
 | Norma | En este proyecto |
 |---|---|
 | Vista sin lógica + lógica aparte | `X.tsx` + `useX.ts` (+ `X.types.ts`, `X.styles.ts`, `parts/`, `index.ts`) |
+| Funciones puras del frontend | `X.utils.ts` · `features/<mod>/utils/` |
 | Service del frontend | `features/<mod>/services/<mod>.service.ts` sobre `lib/http/ApiClient` |
 | Router / controller | `app/modules/<mod>/router.py` |
 | Service | `service.py` (`XService`) |
+| Reglas puras | `rules.py` (funciones sin dependencias) |
+| Handler por caso de uso | `handlers/<accion>.py` (`XHandler.handle`) · `queries/`, cuando el service pasa de unas 5 operaciones |
+| Unit of work | Función SQL (RPC): la API de Supabase no abre transacciones entre llamadas |
 | Repository / DAO | `repository.py` (`BaseRepository`) · `dao.py` (`BaseDAO`) |
 | DTO | Pydantic en `schemas.py` |
 | Inyección de dependencias | `Depends` de FastAPI |
@@ -65,6 +73,9 @@
 | Tests unitarios | `docker compose run --rm backend pytest tests/unit -q` |
 | Integración de un módulo | `docker compose run --rm backend pytest tests/test_<mod>.py -q` |
 | Suite completa | `docker compose run --rm backend pytest` |
+| Tests en el navegador | `pnpm exec playwright test` |
+| Límites entre módulos | `docker compose run --rm backend lint-imports` · `pnpm exec depcruise src` |
+| Tamaño del bundle | `pnpm exec next build` (tamaño por ruta) · `@next/bundle-analyzer` |
 | SQL de una migración | `docker compose run --rm backend sh scripts/export_migration_sql.sh NNNN` |
 | Levantar el entorno | `docker compose up -d` |
 | Versión de la base (última migración) | `select version_num from alembic_version;` |
@@ -81,6 +92,7 @@
 - La API de Supabase no abre transacciones entre llamadas: lo atómico va en funciones SQL (RPC).
 - Docker: después de reconstruir una imagen, `docker compose up -d <servicio>` para recrear el contenedor.
 - En Git Bash (Windows), los volúmenes de Docker necesitan `MSYS_NO_PATHCONV=1`.
+- Límites de funciones ([code-design.md §6](code-design.md)): en `pyproject.toml`, `[tool.ruff.lint]` con `C901`, `PLR0912`, `PLR0913` y `PLR0915`, y sus valores en `[tool.ruff.lint.mccabe]` y `[tool.ruff.lint.pylint]`; en ESLint, `complexity`, `max-params`, `max-depth` y `max-lines-per-function`.
 
 ## 6. Idioma
 

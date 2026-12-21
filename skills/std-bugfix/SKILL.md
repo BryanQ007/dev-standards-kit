@@ -27,7 +27,7 @@ Las normas son **`docs/standards/testing.md`**, **`workflow.md`** y **`operation
 
 1. Escribir el test que reproduce el error, en el nivel donde vive la causa (`testing.md §1`): unitario si es una regla, de integración si es la API o la base.
 2. **Correrlo y verlo fallar por el motivo correcto.** Un test que pasa antes de corregir no prueba nada.
-3. Nombre según `testing.md §5`, que diga el caso: `test_baja_con_tareas_cerradas_se_permite`.
+3. Nombre según `testing.md §6`, que diga el caso: `test_baja_con_tareas_cerradas_se_permite`.
 4. Solo datos sintéticos.
 
 Si no se puede automatizar (algo visual, un proveedor externo), se describe la prueba manual en "Cómo se usa" y se dice por qué no hay test.

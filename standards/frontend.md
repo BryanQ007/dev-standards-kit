@@ -8,10 +8,14 @@
 - **Máximo 200 líneas por archivo** (regla del linter). Al acercarse a 150, partir en `parts/` o extraer lógica o helpers.
 - **Vista sin lógica:** el archivo de vista solo tiene marcado y composición. Estado, efectos, llamadas y reglas van en su archivo de lógica (hook, composable o servicio del componente).
 - **Los componentes no llaman al API directamente:** siempre `lógica del componente → service del feature → cliente HTTP único`.
+- **Cálculos puros fuera de la lógica del componente:** totales a mostrar, filas armadas desde un DTO y etiquetas de filtros van como funciones puras en `.utils`. El hook queda con el estado, los efectos y las llamadas ([code-design.md §2](code-design.md)).
+- **Un feature no importa el interior de otro:** solo lo que exporta su `index` ([code-design.md §3](code-design.md)).
 - **Sin colores hardcodeados**: solo tokens del tema ([design-system.md](design-system.md)).
 - **Sin montos ni fechas formateados a mano:** usar los formateadores compartidos. Los momentos se muestran en la zona horaria de la organización, y un día del calendario nunca pasa por `new Date("AAAA-MM-DD")` ([architecture.md §4.4](architecture.md)).
 - **Guardar sin pisar ni duplicar:** el formulario manda la `row_version` que leyó y, ante `stale_record`, ofrece recargar sin perder lo escrito. Los botones que crean o confirman se deshabilitan mientras esperan ([architecture.md §4.2 y §4.3](architecture.md)).
 - Tipado estricto: nada de `any` ni props sin tipar.
+- **Accesible:** elementos nativos, teclado, labels y foco visible ([accessibility.md](accessibility.md)).
+- **Liviano:** rutas y componentes pesados con carga diferida, imágenes con tamaño declarado ([performance.md §4](performance.md)).
 - **Las reglas de negocio no viven en el frontend:** el frontend muestra, valida forma y consulta permisos; decide el backend.
 
 ## 2. Estructura de un componente
@@ -21,6 +25,7 @@ NombreComponente/
   NombreComponente.<vista>     vista (presentacional)
   useNombreComponente.<ext>    lógica propia: estado, handlers, llamadas a services
   NombreComponente.styles.<ext>  clases y variantes (si las hay)
+  NombreComponente.utils.<ext>   funciones puras: cálculos y mapeos (si los hay)
   NombreComponente.types.<ext>   props y tipos propios
   parts/                       subcomponentes, con la misma estructura
   index.<ext>                  exporta el componente
@@ -128,3 +133,5 @@ En Vue la vista es el `<template>` del `.vue` y la lógica un composable `usePro
 - [ ] Lógica y tipos ubicados según la regla de alcance.
 - [ ] Sin colores, montos ni fechas formateados a mano.
 - [ ] Estados de carga, vacío y error presentes.
+- [ ] Se puede usar solo con teclado, con labels y foco visible ([accessibility.md](accessibility.md)).
+- [ ] Funciones dentro de los límites de [code-design.md](code-design.md).

@@ -24,6 +24,10 @@
 | Contenedores | `<Docker Compose / —>` · armado `<separado / monolítico>` | Lo elige la persona ([containers.md §1](containers.md)); servicios en §1.1 |
 | Hosting y despliegue | `<plataforma y cómo se publica una imagen>` | [operations.md §7](operations.md) |
 | Logs, métricas y alertas | `<dónde se ven; librería de logs en JSON>` | [operations.md §2 y §4](operations.md) |
+| Tests en el navegador | `<p. ej. Playwright / —>` | [testing.md §5](testing.md) |
+| Accesibilidad | `<plugin del linter · analizador (p. ej. axe-core)>` | [accessibility.md §3](accessibility.md) |
+| Límites del código | `<reglas del linter · p. ej. import-linter / dependency-cruiser>` | Funciones y módulos: [code-design.md §6](code-design.md) |
+| Presupuestos de rendimiento | `<p95 lectura 300 ms · escritura 800 ms · JS inicial por ruta 200 KB>` | [performance.md](performance.md) |
 | Gestor de paquetes JS | `pnpm` (nunca `npm` ni `npx`: `pnpm exec`, `pnpm dlx`) | Con `minimumReleaseAge` y scripts de instalación bloqueados ([security.md §8](security.md)) |
 | Gestor de paquetes del backend | `<p. ej. uv / poetry / pip con --require-hashes / pnpm / Maven>` | Con lockfile; antigüedad mínima si lo permite (`uv --exclude-newer`) |
 | Antigüedad mínima de una versión nueva | `<p. ej. 7 días>` | Ningún paquete ni imagen más nuevo que esto |
@@ -61,9 +65,13 @@ Cómo se implementa en este stack cada pieza que piden las normas:
 | Norma | En este proyecto |
 |---|---|
 | Vista sin lógica + lógica aparte (frontend) | `<p. ej. X.tsx + useX.ts / X.vue + useX.ts (composable) / componente + servicio>` |
+| Funciones puras del frontend | `<p. ej. X.utils.ts · features/<mod>/utils/>` |
 | Service del frontend sobre un cliente HTTP | `<p. ej. features/<mod>/services/*.service.ts + ApiClient>` |
 | Router / controller (backend) | `<p. ej. router.py / *.controller.ts / views.py>` |
-| Service con reglas de negocio | `<…>` |
+| Service (coordina) | `<…>` |
+| Reglas puras (backend) | `<p. ej. modules/<mod>/rules.py>` |
+| Handler por caso de uso (si el service crece) | `<p. ej. modules/<mod>/handlers/<accion>.py · queries/>` |
+| Unit of work | `<transacción del ORM / función SQL si la API no abre transacciones>` |
 | Repository / DAO | `<…>` |
 | DTO de entrada y salida | `<Pydantic / class-validator / serializers / records>` |
 | Inyección de dependencias | `<Depends / módulos de Nest / constructor + contenedor>` |
@@ -80,9 +88,12 @@ Cómo se implementa en este stack cada pieza que piden las normas:
 | Tipos frontend | `<p. ej. pnpm exec tsc --noEmit -p .>` |
 | Lint backend | `<p. ej. ruff check app tests>` |
 | Límite de 200 líneas | `sh .githooks/check_files.sh` (si se instaló con `--ci`; si no, la regla `max-lines` del linter) |
+| Límites entre módulos | `<p. ej. lint-imports · pnpm exec depcruise src>` |
 | Tests unitarios | `<…>` |
 | Tests de integración de un módulo | `<…>` |
 | Suite completa | `<…>` |
+| Tests en el navegador | `<p. ej. pnpm exec playwright test>` |
+| Tamaño del bundle | `<analizador del framework>` |
 | Generar el SQL de una migración | `<…>` |
 | Levantar el entorno | `<p. ej. docker compose up -d>` |
 | Versión de la base (última migración) | `<p. ej. select version_num from alembic_version; · select version, name, applied_at from schema_migrations order by applied_at desc limit 1;>` |

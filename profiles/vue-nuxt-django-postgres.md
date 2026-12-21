@@ -20,6 +20,10 @@
 | Almacenamiento de archivos | S3 compatible (django-storages) | |
 | Contenedores | Docker Compose · armado `<separado / monolítico>` | Lo elige la persona ([containers.md §1](containers.md)) |
 | Hosting, logs, métricas y alertas | A definir antes del primer despliegue | [operations.md](operations.md) |
+| Tests en el navegador | Playwright, en `<frontend>/e2e/` | [testing.md §5](testing.md) |
+| Accesibilidad | `eslint-plugin-vuejs-accessibility` · `@axe-core/playwright` | [accessibility.md](accessibility.md) |
+| Límites del código | Reglas de ruff y ESLint · `import-linter` (backend) · `dependency-cruiser` (frontend) | [code-design.md §6](code-design.md) |
+| Presupuestos de rendimiento | p95 lectura 300 ms · escritura 800 ms · JS inicial por ruta 200 KB | [performance.md](performance.md) |
 | Gestor de paquetes JS | `pnpm` (nunca `npm` ni `npx`: `pnpm exec`, `pnpm dlx`) | Con `minimumReleaseAge` y scripts de instalación bloqueados (security.md §8) |
 | Gestor de paquetes del backend | `uv` (lockfile `uv.lock`) | Antigüedad mínima con `exclude-newer` |
 | Antigüedad mínima de una versión nueva | 7 días | Paquetes e imágenes de Docker |
@@ -43,9 +47,13 @@
 | Norma | En este proyecto |
 |---|---|
 | Vista sin lógica + lógica aparte | `X.vue` (solo template) + `useX.ts` (composable) + `X.types.ts` |
+| Funciones puras del frontend | `X.utils.ts` · `features/<mod>/utils/` |
 | Service del frontend | `features/<mod>/services/<mod>.service.ts` sobre un `ApiClient` (`$fetch`) |
 | Router / controller | `views.py` (ViewSet delgado) + `urls.py` |
-| Service | `services.py` (reglas de negocio; nunca en el ViewSet ni en el modelo) |
+| Service | `services.py` (coordina; nunca en el ViewSet ni en el modelo) |
+| Reglas puras | `rules.py` (funciones sin dependencias) |
+| Handler por caso de uso | `handlers/<accion>.py` · `queries/`, cuando el service pasa de unas 5 operaciones |
+| Unit of work | `transaction.atomic()` detrás de una clase `UnitOfWork` inyectada |
 | Repository / DAO | `repositories.py` (consultas del ORM, siempre filtradas por organización) |
 | DTO | `serializers.py` (solo validación y forma) |
 | Inyección de dependencias | Constructor del service + fábrica en `dependencies.py` |
@@ -63,6 +71,9 @@
 | Límite de 200 líneas | `sh .githooks/check_files.sh` (se instala con `--ci`) |
 | Tests unitarios | `pytest apps -m unit -q` |
 | Integración de un módulo | `pytest apps/<mod>/tests/integration -q` |
+| Tests en el navegador | `pnpm exec playwright test` |
+| Límites entre módulos | `lint-imports` · `pnpm exec depcruise .` |
+| Tamaño del bundle | `pnpm exec nuxi analyze` |
 | SQL de una migración | `python manage.py sqlmigrate <app> <NNNN>` |
 | Levantar el entorno | `docker compose up -d` |
 | Versión de la base (última migración) | `select app, name, applied from django_migrations order by applied desc limit 5;` |
@@ -75,6 +86,7 @@
 - Las variables públicas de `runtimeConfig.public` llegan al navegador: nunca secretos.
 - Sin RLS, el filtro por organización en el repository es la única barrera: tests de aislamiento obligatorios.
 - Las migraciones generadas se revisan antes del commit; una aplicada no se edita.
+- Límites de funciones ([code-design.md §6](code-design.md)): en `pyproject.toml`, `[tool.ruff.lint]` con `C901`, `PLR0912`, `PLR0913` y `PLR0915`, y sus valores en `[tool.ruff.lint.mccabe]` y `[tool.ruff.lint.pylint]`; en ESLint, `complexity`, `max-params`, `max-depth` y `max-lines-per-function`.
 
 ## 6. Idioma
 

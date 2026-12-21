@@ -1,12 +1,29 @@
 # Changelog
 
-## 1.6.0 — 2026-12-18
+## 1.7.0 — 2026-12-21
 
-**Operación: norma nueva `standards/operations.md`**
-- Estado del servicio, logs en JSON, `request_id`, métricas y alertas, tareas programadas, backups con prueba de restauración, despliegue, vuelta atrás e incidentes.
-- Los cambios de base van en pasos compatibles con la versión anterior. La bajada de una migración no se corre en un entorno con datos reales.
-- El asistente prepara y verifica; la persona despliega.
-- `levels.md` dice qué parte pide cada nivel.
+**Diseño del código: norma nueva `standards/code-design.md`**
+- Funciones de hasta 40 líneas, 4 parámetros, 3 niveles de anidación y complejidad 10, con salidas tempranas y sin efectos escondidos.
+- **Reglas puras y coordinadores:** cada `RN-xx` que se decide con datos es una función pura en `rules`, que se prueba sin fakes; el service, el handler o el hook solo coordinan.
+- **Límites entre módulos:** cada módulo tiene una entrada pública; nadie importa el repository, el DAO ni los componentes internos de otro; sin ciclos.
+- Se controla con el linter (ruff, ESLint) y con `import-linter` o `dependency-cruiser`. En un proyecto existente, primero como advertencia.
+
+**Backend: handlers por caso de uso y unit of work (`backend.md §3.1 y §3.2`)**
+- Con más de unas 5 operaciones, el service se parte en un handler por caso de uso, con las consultas aparte.
+- Una operación que cambia varios agregados abre la transacción con un unit of work inyectado, sin SQL en el service.
+- La tabla de responsabilidades por capa queda solo en `backend.md §3`; `architecture.md` apunta ahí.
+
+**Rendimiento: norma nueva `standards/performance.md`:** paginación en el servidor, sin consultas dentro de bucles, índices, timeouts, tareas largas en segundo plano, presupuestos de backend y de Core Web Vitals, y medir antes de optimizar.
+
+**Accesibilidad: norma nueva `standards/accessibility.md`:** WCAG 2.2 AA. Elementos nativos, teclado, foco, formularios, contraste, avisos en `aria-live`, y cómo se verifica (linter, analizador, teclado, lector de pantalla).
+
+**Tests en el navegador (`testing.md §5`):** los flujos críticos de punta a punta, contra una base descartable, buscando por rol y con el analizador de accesibilidad en cada pantalla. Las secciones siguientes de `testing.md` se corren un número.
+
+**Al día:** `levels.md`, `stack.md` y los perfiles (herramientas, equivalencias, comandos y reglas del linter), `frontend.md`, `database.md`, `design-system.md`, `workflow.md`, las skills de backend, tests, frontend, revisión y adopción, el informe de adopción y las reglas de cada herramienta. README: Tutorial 11.
+
+**Para actualizar un proyecto:** `--update`. `stack.md` no se toca: sumá a mano las filas nuevas de §1 (tests en el navegador, accesibilidad, límites del código, presupuestos), de §3 (reglas puras, handlers, unit of work, funciones puras del frontend) y de §4 (límites entre módulos, tests en el navegador, tamaño del bundle).
+
+## 1.6.1 — 2026-12-18
 
 **Contenedores: norma nueva `standards/containers.md`**
 - El armado lo elige la persona: **separado** (frontend, backend, worker, y en local base y almacenamiento) o **monolítico** (el backend sirve el frontend). El asistente lo pregunta antes del primer `Dockerfile` y queda en `stack.md §1.1`, con cada servicio y su imagen.
@@ -14,6 +31,16 @@
 - `Dockerfile` por etapas, usuario sin privilegios, `.dockerignore` y ningún secreto en las capas.
 - La misma imagen en todos los entornos, con un `compose` por entorno; los entornos no comparten base, volúmenes ni credenciales. Base y almacenamiento sin puerto público.
 - Al día: `security.md §8.2`, `levels.md`, `std-stack-setup`, `std-dependency-audit`, `std-code-review`, `std-project-adoption`, los perfiles y las reglas de cada herramienta. README: Tutorial 10.
+
+**Para actualizar un proyecto:** `--update`. `stack.md` no se toca: sumá a mano la fila del armado de contenedores y la tabla §1.1.
+
+## 1.6.0 — 2026-12-18
+
+**Operación: norma nueva `standards/operations.md`**
+- Estado del servicio, logs en JSON, `request_id`, métricas y alertas, tareas programadas, backups con prueba de restauración, despliegue, vuelta atrás e incidentes.
+- Los cambios de base van en pasos compatibles con la versión anterior. La bajada de una migración no se corre en un entorno con datos reales.
+- El asistente prepara y verifica; la persona despliega.
+- `levels.md` dice qué parte pide cada nivel.
 
 **Skill nueva `std-bugfix`:** corrige un error en orden: reproducirlo, encontrar la causa, escribir un test que falle, corregir lo mínimo y revisar si dañó datos.
 
@@ -32,7 +59,7 @@
 
 **Corrección:** la regla de Cline decía "no commitear sin autorización" y, más abajo, que el asistente no commitea. Queda lo segundo, como en las demás herramientas.
 
-**Para actualizar un proyecto:** `--update`. `stack.md` no se toca: sumá a mano las filas nuevas de hosting, logs, despliegue y backup, el armado de contenedores y la tabla §1.1.
+**Para actualizar un proyecto:** `--update`. `stack.md` no se toca: sumá a mano las filas nuevas de hosting, logs, despliegue y backup.
 
 ## 1.5.0 — 2026-12-15
 

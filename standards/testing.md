@@ -6,10 +6,11 @@
 
 | Nivel | Qué prueba | Contra qué | Dónde |
 |---|---|---|---|
-| **Unitario** | Las reglas de un service, aisladas | Repositories **falsos** en memoria, sin red | `tests/unit/` |
+| **Unitario** | Las reglas puras (directo) y los services o handlers, aislados | Sin fakes para las reglas puras; repositories **falsos** en memoria para los services. Sin red | `tests/unit/` |
 | **Integración (API)** | Endpoint completo: router → service → repository → DAO → base, con RLS, triggers y permisos reales | Base de desarrollo | `tests/` |
 | **Base de datos** | Migraciones, triggers, funciones y RLS | Postgres descartable | scripts fuera del repo |
 | **Frontend** | Formato, lint y tipos (y tests de componentes si existen) | herramientas de [stack.md §4](stack.md) | `<frontend>/` |
+| **Navegador** | Los flujos críticos como los usa una persona, con accesibilidad automática (§5) | Build de producción + backend + base descartable | según [stack.md §2](stack.md) |
 
 Unitario e integración **se complementan y no se reemplazan**: el unitario cubre cada rama rápido; el de integración demuestra la regla de punta a punta con la seguridad de la base.
 
@@ -24,6 +25,8 @@ Unitario e integración **se complementan y no se reemplazan**: el unitario cubr
 - **Cada error corregido** tiene un test que fallaba antes de la corrección (procedimiento `std-bugfix`).
 
 ## 3. Tests unitarios con repositories falsos
+
+Las reglas puras ([code-design.md §2](code-design.md)) se prueban directo, sin fakes: se llama a la función con los datos y se comprueba el resultado o el `code` del error. Los fakes son para los services y los handlers.
 
 ```text
 tests/unit/
@@ -58,27 +61,44 @@ Reglas de los fakes:
 - **Flujos con credenciales de un solo uso** (enlaces, códigos): se prueba el uso correcto, el error (intentos que quedan), el agotamiento y que el enlace **ya no sirve** después de usarlo o revocarlo.
 - **Ante un 500 o un dato que falta en una prueba contra el entorno real:** primero se mira qué hay en la base (solo lectura) y qué versión de migración tiene, antes de tocar código.
 
-## 5. Nombres y forma
+## 5. Tests en el navegador
+
+Prueban lo que ve la persona, de punta a punta. La herramienta está en [stack.md](stack.md) (p. ej. Playwright). Desde el nivel `interno`, el flujo principal; en `producción`, todos los flujos críticos ([levels.md §2](levels.md)).
+
+- **Qué:** iniciar sesión; el flujo principal de cada módulo (crear → aparece en el listado → editar → dar de baja); las acciones críticas con su confirmación y motivo; la página pública, si hay. Las ramas de cada regla ya las cubren los unitarios y los de integración: acá van pocos tests, y estables.
+- **Contra qué:** el build de producción del frontend, el backend real y una base descartable. **Nunca** contra producción ni con datos reales.
+- **Cómo se encuentran los elementos:** por rol y nombre accesible (`getByRole("button", { name: "Dar de baja" })`) o por un `data-testid` estable; nunca por clases CSS ni XPath. Si un elemento no se encuentra por su rol, seguramente tampoco es accesible.
+- **Esperas por estado** ("aparece el aviso Guardado"), nunca pausas de tiempo fijo.
+- **Datos:** cada test crea su organización por la API y la borra al terminar; no depende del orden ni de otro test. Datos sintéticos.
+- **Anchos:** el flujo principal, en 390 y 1280 px.
+- **Accesibilidad:** el analizador corre en cada pantalla que recorren ([accessibility.md §3](accessibility.md)).
+- **Integraciones:** con el adaptador de prueba del backend o respuestas simuladas; nunca contra un proveedor real.
+- **En CI:** en cada cambio a la rama estable, o antes de desplegar si tardan mucho. Al fallar guardan captura y traza como artefacto, sin datos reales.
+
+## 6. Nombres y forma
 
 - Archivo: según la convención del runner ([stack.md §2](stack.md)); un archivo por módulo y nivel.
 - Test: `test_<qué>_<condición>` (o `it("<qué> <condición>")`) en el idioma del equipo (`test_baja_sin_motivo_responde_reason_required`). Nada de `test_1` ni `test_ok`.
 - Estructura **preparar → ejecutar → comprobar**, con variables descriptivas (`deactivate_response`, nunca `res`).
 - Ningún archivo de tests supera 200 líneas.
 
-## 6. Cómo se corren
+## 7. Cómo se corren
 
 Con los comandos de [stack.md §4](stack.md): unitarios, integración de un módulo, suite completa, lint y límite de líneas. Si el proyecto corre en contenedores, los comandos se ejecutan dentro del contenedor del backend.
 
-## 7. En cada hito
+## 8. En cada hito
 
 - Se corren los **unitarios** y la **integración del módulo tocado**; el changelog los anota en "Comandos ejecutados" con el resultado.
+- Los **tests en el navegador** cuando el hito toca un flujo que cubren, y siempre antes de desplegar.
 - La **suite completa** al cerrar una fase o si se tocó algo compartido (`shared/`, `conftest.py`, migraciones).
 - Si un test falla, se informa con su salida y el hito **no** se marca como hecho.
 
-## 8. Checklist
+## 9. Checklist
 
 - [ ] Cada `RN-xx` nueva o cambiada tiene test unitario y al menos un caso de integración.
 - [ ] Las acciones críticas tienen el caso sin motivo.
 - [ ] Los fakes tienen la misma firma que el real y solo datos sintéticos.
 - [ ] Sin credenciales, datos personales ni valores del `.env` en los tests.
+- [ ] Las reglas puras se prueban directo, sin fakes.
+- [ ] Los flujos críticos tocados pasan en el navegador, sin violaciones serias de accesibilidad.
 - [ ] Lint, límite de líneas y tests pasan ([stack.md §4](stack.md)).

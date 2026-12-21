@@ -7,8 +7,9 @@
 
 - **Máximo 200 líneas por archivo** (script o regla de lint en CI y antes de cada commit). Un módulo grande se parte en archivos por responsabilidad (`create_service`, `review_service`…).
 - **Flujo único:** `router → service → repository → DAO → cliente de datos`. Ninguna capa se salta a otra.
+- **Funciones chicas y reglas puras** ([code-design.md](code-design.md)): hasta 40 líneas, 4 parámetros y complejidad 10 por función; cada `RN-xx` que se decide con datos es una función pura en `rules`.
 - **Acceso a datos con la identidad del usuario** cuando la base tiene RLS. El cliente de sistema (sin RLS) solo en tareas de sistema: registro, jobs, catálogos; ahí se filtra siempre a mano.
-- **Operaciones atómicas de varios pasos** en una transacción (función SQL o transacción del ORM), dentro del DAO o el repository.
+- **Operaciones atómicas de varios pasos** en una transacción (función SQL o transacción del ORM), dentro del DAO o el repository. Si abarcan varios agregados, con un unit of work (§3.2).
 - **Multi-tenant siempre:** todo DAO filtra por la organización del contexto; nunca solo por `id`.
 - **Sin capturas genéricas de excepciones en los routers:** los services lanzan errores de dominio y un handler global los traduce.
 - Tipado completo y linter limpio.
@@ -20,20 +21,53 @@ modules/<modulo>/
   DTOs          <X>Create, <X>Update, <X>Read
   DAO           <X>DAO: UNA tabla (o función)
   repository    <X>Repository: agregado, compone DAOs
-  service       <X>Service: reglas de negocio (cita RN-xx en la documentación del método)
+  rules         funciones puras de las RN-xx: sin base, HTTP ni reloj (code-design.md §2)
+  service       <X>Service: coordina y llama a las reglas (cita RN-xx en la documentación del método)
+  handlers/     opcional: un handler por caso de uso, cuando el service crece (§3.1)
   router        endpoints: solo HTTP + inyección
 ```
 
 Los nombres de archivo exactos del stack están en [stack.md §3](stack.md).
+
+Un módulo expone solo su service o sus handlers. Los demás módulos no importan su repository, su DAO ni sus DTOs internos ([code-design.md §3](code-design.md)).
 
 ## 3. Responsabilidad por capa
 
 | Capa                | Hace                                                            | No hace                            |
 | ------------------- | --------------------------------------------------------------- | ---------------------------------- |
 | Router / controller | Valida DTOs, inyecta dependencias, devuelve el envelope         | Lógica de negocio, acceso a datos  |
-| Service             | Reglas de negocio, orquestación, lanza errores de dominio       | HTTP, cliente de datos directo     |
+| Service o handler   | Orquesta: busca datos, llama a las reglas, guarda; lanza errores de dominio | HTTP, cliente de datos directo     |
+| Reglas puras        | Calculan, validan o deciden con los datos que reciben           | Leer o guardar, HTTP, reloj        |
 | Repository          | Expone el agregado (ej. registro + versión vigente + histórico) | Reglas de negocio                  |
 | DAO                 | CRUD y filtros de una tabla, scoped por organización            | Combinar tablas de otros agregados |
+
+### 3.1 Service o handlers por caso de uso
+
+| Situación | Forma |
+|---|---|
+| Hasta unas 5 operaciones públicas y el archivo lejos de 150 líneas | Un `<X>Service` por módulo |
+| Más operaciones, o un service que pasa de 150 líneas | Un handler por caso de uso |
+
+- **Handler:** una clase `<Verbo><Entidad>Handler` (`DeactivateProjectHandler`) con un solo método público, `handle`, que recibe el DTO de entrada. Sus dependencias llegan por constructor. Es lo mismo que un service, para una sola operación.
+- **Acciones y consultas separadas:** lo que cambia algo va en `handlers/`; lo que solo lee (listados, detalle), en `queries/`. Las consultas no pasan por la guardia de acciones críticas, pero sí por el permiso de lectura y el filtro de organización.
+- **Un handler no llama a otro handler:** lo común va a las reglas puras o al repository.
+- El router recibe el handler inyectado, igual que recibía el service. Pasar de un service a handlers es un hito propio, que no cambia el comportamiento.
+- Los nombres y carpetas del stack están en [stack.md §3](stack.md).
+
+### 3.2 Una operación que cambia varios agregados: unit of work
+
+Lo atómico de una tabla o de una función SQL sigue en el DAO o el repository (§1). Cuando un mismo caso de uso cambia **más de un agregado** (por ejemplo, confirmar un documento y reservar stock), la transacción la marca el coordinador con un **unit of work** inyectado:
+
+```python
+async with self._unit_of_work:
+    await self._document_repository.confirm_document(document_id, change_reason=clean_reason)
+    await self._stock_repository.reserve_document_items(document_id)
+```
+
+- El service o el handler marca dónde empieza y dónde termina; no ve SQL, la conexión ni el ORM.
+- Si algo falla adentro, se deshace todo. Los eventos del outbox se guardan dentro de la misma transacción.
+- Si el acceso a datos no abre transacciones entre llamadas (p. ej. la API REST de la base), el paso compuesto va en una función SQL.
+- En los tests unitarios, un fake del unit of work registra si se confirmó o se deshizo.
 
 ## 4. Patrones obligatorios
 
@@ -48,6 +82,8 @@ Los nombres de archivo exactos del stack están en [stack.md §3](stack.md).
 | DTO                          | Las filas crudas no salen del DAO/repository                                                                                                                                                                      |
 | Strategy + Adapter + Factory | Port por capacidad, adaptadores, fábrica por configuración                                                                                                                                                        |
 | App Factory                  | Una función crea la app y registra routers, handlers y middlewares (incluido el de `request_id`)                                                                                                                                                |
+| Handler por caso de uso      | Una clase por operación con `handle(comando)`, cuando el service crece (§3.1) |
+| Unit of Work                 | Transacción que abarca varios agregados, marcada por el coordinador sin ver SQL (§3.2) |
 
 ## 5. Errores y respuestas
 
@@ -74,10 +110,10 @@ class ProjectService:
         self._organization_context = organization_context
 
     async def deactivate_project(self, project_id: UUID, change_reason: str | None) -> ProjectRead:
-        """RN-12: un proyecto con tareas abiertas no se da de baja."""
+        """Da de baja el proyecto. Aplica RN-12."""
         clean_reason = await self._project_repository.require_app_action("project.deactivate", change_reason)
-        if await self._project_repository.has_open_tasks(project_id):
-            raise ConflictError("Tiene tareas abiertas", code="has_open_tasks")
+        open_task_count = await self._project_repository.count_open_tasks(project_id)
+        ensure_project_can_be_deactivated(open_task_count)  # RN-12, función pura en rules (code-design.md §2)
         updated_project_row = await self._project_repository.update_project(
             project_id, {"is_active": False}, change_reason=clean_reason
         )
@@ -113,6 +149,8 @@ class ProjectService:
 - [ ] Nombres descriptivos ([naming.md](naming.md)).
 - [ ] Lint, límite de 200 líneas y tests (unitarios + integración del módulo) pasan ([stack.md §4](stack.md)).
 - [ ] Sin SQL fuera de los DAOs ni lógica de negocio en los routers.
+- [ ] Funciones dentro de los límites, reglas puras con su test directo y el control de límites entre módulos en verde ([code-design.md](code-design.md)).
+- [ ] Listados paginados, sin consultas dentro de bucles y con índices para sus filtros ([performance.md](performance.md)).
 - [ ] Todo acceso a datos scoped por organización.
 - [ ] Acciones críticas con permiso y motivo; la app no escribe auditoría a mano.
 - [ ] La spec del módulo y las reglas `RN-xx` actualizadas.

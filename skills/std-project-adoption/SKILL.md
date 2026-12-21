@@ -34,9 +34,12 @@ Las normas están en **`docs/standards/`** (empezando por `README.md` y `stack.m
    | Dependencias | `security.md §8` | npm/npx en vez de pnpm · lockfiles · versiones jóvenes, vulnerables o comprometidas · imágenes `latest` · runtimes sin soporte |
    | Base de datos | `database.md` | **tabla de control de versión** (¿se sabe cuál fue la última migración corrida en cada entorno?) · cambios hechos a mano fuera de migraciones · **normalización** (listas en columnas, columnas repetidas, datos copiados, muchos a muchos sin tabla intermedia, FK polimórficas, JSON con datos relacionales) · enums de negocio · estados sin catálogo, sin transiciones ni histórico · borrados físicos · aislamiento por organización / RLS |
    | Arquitectura y backend | `architecture.md`, `backend.md` | capas salteadas · reglas de negocio fuera de los services · DAO sin filtro de organización · errores sin `code` · integraciones sin puerto o con éxitos simulados |
+   | Diseño del código | `code-design.md` | correr el linter con los límites como advertencia y contar los casos · reglas mezcladas con acceso a datos · imports cruzados entre módulos y ciclos |
    | API y fechas | `architecture.md §4` | login y enlaces públicos sin límite · ediciones que se pisan · cobros o envíos que se duplican · `timestamp` sin zona · vencimientos guardados como momento |
    | Frontend | `frontend.md`, `design-system.md`, `responsive.md` | lógica o `fetch` en la vista · colores fuera del tema · `*-foreground` sobre fondos tenues · modales anidados · scroll horizontal en 390 px · falta de estados de carga, vacío y error |
-   | Tests | `testing.md` | reglas sin test · tests que dependen del `.env` · datos no sintéticos |
+   | Tests | `testing.md` | reglas sin test · tests que dependen del `.env` · datos no sintéticos · ¿hay tests en el navegador de los flujos críticos? |
+   | Rendimiento | `performance.md` | listados sin paginar · consultas en bucles · FKs sin índice · exportaciones dentro de la petición · llamadas externas sin timeout |
+   | Accesibilidad | `accessibility.md` | recorrer el flujo principal solo con teclado · campos sin label · contraste · un analizador en las pantallas principales |
    | Contenedores | `containers.md` | ¿el armado está acordado y anotado? · imágenes de fuentes confiables, con versión exacta y digest · contenedores como root · secretos o `.env` en la imagen · base expuesta · entornos que comparten base o volumen |
    | Operación | `operations.md` | **¿hay backup y se restauró alguno?** · ¿se sabe volver a la versión anterior? · control de estado · logs sin `request_id` o con datos personales · alertas sin responsable · `docs/runbook.md` |
    | Nombres | `naming.md` | nombres genéricos (`data`, `res`, `get`) |

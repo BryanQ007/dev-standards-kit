@@ -10,7 +10,9 @@ La norma es **`docs/standards/testing.md`**; el runner, las carpetas y los coman
 ## Procedimiento
 
 1. **Leer** la norma, `stack.md` (§2 carpetas de tests, §3 fakes, §4 comandos), el service o endpoint y sus `RN-xx`.
-2. **Unitario (§3):** por cada regla nueva o cambiada, un test del service.
+2. **Unitario (§3):** por cada regla nueva o cambiada:
+   - si es una regla pura (`code-design.md §2`), un test directo de la función, sin fakes: un caso que la cumple y otro que la viola, comprobando el `code`;
+   - y un test del service o handler que la usa.
    - Usar o crear el fake del repository con la **misma firma** que el real, heredando la guardia de acciones simulada.
    - Integraciones externas: fake del Port.
    - Solo datos sintéticos (ids aleatorios, textos genéricos).

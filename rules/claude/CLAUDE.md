@@ -27,6 +27,8 @@ Según el área que se toque, leer además (o usar la skill correspondiente):
 - Hitos y commits: [docs/standards/workflow.md](docs/standards/workflow.md) · skill `std-milestone`
 - Operación y despliegue: [docs/standards/operations.md](docs/standards/operations.md) · skill `std-release`. No desplegar, restaurar ni correr migraciones en un entorno compartido por cuenta propia.
 - Contenedores: [docs/standards/containers.md](docs/standards/containers.md). Preguntar el armado (separado o monolítico) antes del primer `Dockerfile`.
+- Diseño del código (funciones, reglas puras, límites entre módulos): [docs/standards/code-design.md](docs/standards/code-design.md).
+- Rendimiento: [docs/standards/performance.md](docs/standards/performance.md) · Accesibilidad: [docs/standards/accessibility.md](docs/standards/accessibility.md).
 - Errores: skill `std-bugfix` (reproducir, test que falla, corregir). API y fechas: [docs/standards/architecture.md §4](docs/standards/architecture.md).
 - Revisión: skill `std-code-review`
 

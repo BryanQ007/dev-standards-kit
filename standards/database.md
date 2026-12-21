@@ -207,7 +207,7 @@ Toda base tiene una **tabla de control de versión**: se mira y se sabe cuál fu
 - [ ] Ningún derivado guardado sin motivo documentado.
 - [ ] Cada tabla con estado o movimiento tiene histórico y trigger.
 - [ ] RLS habilitada y probada (la organización A no ve la B).
-- [ ] FKs con índice; uniques de negocio declarados.
+- [ ] FKs con índice; uniques de negocio declarados. Índices en las columnas de filtro y orden de los listados, con `organization_id` primero ([performance.md §1](performance.md)).
 - [ ] Documentación del modelo actualizada.
 - [ ] `.sql` incremental generado, esquema regenerado y lista en orden entregada.
 - [ ] La migración no depende de valores que carga un seeder (probada en una base nueva).

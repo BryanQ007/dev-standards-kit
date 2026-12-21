@@ -15,12 +15,15 @@ Punto de entrada **único y neutral**. Son archivos Markdown planos: los lee cua
 | Arquitectura | [architecture.md](architecture.md) | se arma un proyecto nuevo o se agrega un módulo o una integración |
 | Frontend | [frontend.md](frontend.md) | se crean o modifican componentes, páginas, hooks, tipos o services del frontend |
 | Responsive | [responsive.md](responsive.md) | se toca cualquier pantalla, layout o componente visual |
+| Accesibilidad | [accessibility.md](accessibility.md) | se toca cualquier pantalla, formulario o componente |
 | Sistema de diseño | [design-system.md](design-system.md) | se tocan colores, tipografía, dark mode, charts o el UI kit |
 | Backend | [backend.md](backend.md) | se crean o modifican módulos, endpoints, services, repositories, DAOs o integraciones |
 | Base de datos | [database.md](database.md) | se diseñan tablas, catálogos, históricos, RLS, migraciones o seeders |
 | Tests | [testing.md](testing.md) | se crean o modifican tests, o se cierra un hito |
 | Flujos | [flows.md](flows.md) | se documenta o cambia un comportamiento en `docs/flows/` (estados, pantallas, pasos función → HTTP → base, diagramas) |
 | Nombres | [naming.md](naming.md) | siempre: aplica a todo el código |
+| Diseño del código | [code-design.md](code-design.md) | siempre: tamaño de las funciones, reglas puras, límites entre módulos |
+| Rendimiento | [performance.md](performance.md) | se crea un listado, una consulta, una búsqueda, una exportación o una pantalla pesada |
 | Seguridad | [security.md](security.md) | siempre: secretos, datos personales, permisos y acciones críticas |
 | Contenedores | [containers.md](containers.md) | se crea o cambia un `Dockerfile`, un `compose` o la imagen base |
 | Operación | [operations.md](operations.md) | se agregan logs, jobs o controles de estado, se despliega, o algo falla en un entorno |
@@ -56,6 +59,12 @@ Valen para todos los niveles. El **nivel** del proyecto (`stack.md §1`; sin dec
 15. **API que no pisa ni duplica** ([architecture.md §4](architecture.md)): límite de peticiones en lo que se puede abusar, `row_version` contra la edición simultánea, `Idempotency-Key` en lo que cobra, envía o confirma. Momentos en UTC (`timestamptz`) y días como `date`; "hoy" según la zona de la organización.
 
 16. **Contenedores con armado acordado** ([containers.md](containers.md)): el armado (separado o monolítico) lo elige la persona y queda en `stack.md`; imágenes oficiales o verificadas con versión exacta; sin root ni secretos en la imagen; la misma imagen en todos los entornos.
+
+17. **Funciones chicas, reglas puras y módulos con límites** ([code-design.md](code-design.md)): hasta 40 líneas, 4 parámetros y complejidad 10 por función; cada `RN-xx` que se decide con datos es una función pura; un módulo no importa el interior de otro. Lo controla el linter.
+
+18. **Rendimiento sin sorpresas** ([performance.md](performance.md)): todo listado paginado en el servidor, sin consultas dentro de bucles, índices en las FKs y los filtros, timeouts en lo externo. Lo demás se optimiza con mediciones.
+
+19. **Accesible para cualquier persona** ([accessibility.md](accessibility.md)): WCAG 2.2 AA; todo se puede hacer con teclado, con labels y foco visible. Los flujos críticos se prueban en el navegador ([testing.md §5](testing.md)).
 
 ## Reglas de trabajo por hito (resumen)
 

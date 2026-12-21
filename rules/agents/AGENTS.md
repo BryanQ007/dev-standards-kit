@@ -9,14 +9,15 @@ Instrucciones para asistentes de código (Codex, Cursor, Jules, Zed, Aider, Gemi
 1. Leer **`docs/standards/stack.md`**: tecnologías de frontend y backend, carpetas, equivalencias de cada patrón y comandos de verificación. Si tiene marcadores `<…>` sin completar, completarlo primero con la persona.
 2. Leer `docs/current_stage.md` y el hito en `docs/plan.md` (si existen).
 3. Leer la norma del área:
-   - frontend → `docs/standards/frontend.md`, `responsive.md`, `design-system.md`
+   - frontend → `docs/standards/frontend.md`, `responsive.md`, `design-system.md`, `accessibility.md`
    - backend → `docs/standards/backend.md`, `architecture.md`
    - base de datos → `docs/standards/database.md`
    - tests → `docs/standards/testing.md`
    - flujos (`docs/flows/`) → `docs/standards/flows.md`
    - logs, jobs, despliegue o incidentes → `docs/standards/operations.md`
    - `Dockerfile` o `compose` → `docs/standards/containers.md`
-   - siempre → `naming.md`, `security.md`, `workflow.md`
+   - listados, consultas o pantallas pesadas → `docs/standards/performance.md`
+   - siempre → `naming.md`, `code-design.md`, `security.md`, `workflow.md`
 
 ## Procedimientos paso a paso
 
@@ -64,6 +65,7 @@ En **`docs/standards/skills/<procedimiento>/SKILL.md`** hay procedimientos en Ma
 - **Errores:** reproducir, escribir un test que falle y recién ahí corregir (`std-bugfix`). **API y fechas** (`architecture.md §4`): límite de peticiones, `row_version`, `Idempotency-Key`; momentos en UTC y días como `date`.
 - **Operación** (`docs/standards/operations.md`): logs en JSON con `request_id` y sin datos personales; migraciones compatibles con la versión anterior; backup restaurado y vuelta atrás conocida antes de desplegar (`std-release`). El asistente nunca despliega, restaura ni corre migraciones en un entorno compartido por su cuenta.
 - **Contenedores** (`docs/standards/containers.md`): preguntar a la persona el armado (separado o monolítico) antes del primer `Dockerfile` y anotarlo en `stack.md §1.1`; imágenes oficiales o verificadas, con versión exacta y digest; etapas, usuario sin privilegios y ningún secreto en la imagen; un `compose` por entorno sobre la misma imagen.
+- **Diseño, rendimiento y accesibilidad:** funciones de hasta 40 líneas, 4 parámetros y complejidad 10; cada `RN-xx` que se decide con datos es una función pura; ningún import al interior de otro módulo (`code-design.md`). Listados paginados y sin consultas dentro de bucles (`performance.md`). Elementos nativos, teclado, labels y foco visible (`accessibility.md`); los flujos críticos, probados en el navegador (`testing.md §5`).
 - Nombres compuestos y descriptivos, en inglés; documentación en el idioma del equipo.
 - Un hito = máx. 5 archivos de trabajo + 3 de seguimiento (plan, changelog con "Cómo se usa" y "Comandos ejecutados", estado actual).
 - **La documentación de `docs/` va en el mismo commit y no cuenta para el límite**: reglas, modelo, arquitectura, flujos, specs y normas.

@@ -35,6 +35,8 @@ Las tecnologías concretas de cada caja están en [stack.md §1](stack.md).
 
 Frontend y backend se comunican **solo** por el contrato HTTP (§4). El tipo de los datos del frontend se genera desde la especificación del API (OpenAPI u otra) cuando el stack lo permite.
 
+Dentro de cada app, los módulos se hablan solo por su entrada pública y sin ciclos ([code-design.md §3](code-design.md)).
+
 ## 2. Backend
 
 Estructura por módulo de negocio (los nombres de archivo según [stack.md §3](stack.md)):
@@ -48,16 +50,7 @@ integrations/<capacidad>/  puerto (interfaz) · adaptadores · fábrica por conf
 migraciones · seeders · scripts · tests (unitarios + integración)
 ```
 
-**Flujo de una petición:** `router → service → repository → DAO → base`.
-
-| Capa | Hace | No hace |
-|---|---|---|
-| Router / controller | HTTP, valida DTOs, inyecta dependencias, devuelve el envelope | Reglas de negocio, acceso a datos |
-| Service | Reglas de negocio y orquestación; lanza errores de dominio | Conocer HTTP o el cliente de datos |
-| Repository | Vista de dominio de un agregado; compone DAOs | Reglas de negocio |
-| DAO | Acceso a **una** tabla o función, siempre filtrado por organización | Combinar tablas de otros agregados |
-
-Las operaciones atómicas de varios pasos van en una **transacción**: función SQL creada por migración, o transacción del ORM si el stack la ofrece, siempre en el DAO o el repository, nunca en el service.
+**Flujo de una petición:** `router → service → repository → DAO → base`. Qué hace y qué no hace cada capa, cuándo partir el service en handlers por caso de uso y dónde van las transacciones: [backend.md §3](backend.md).
 
 ## 3. Patrones y SOLID
 
@@ -70,10 +63,13 @@ Las operaciones atómicas de varios pasos van en una **transacción**: función 
 | DTO | Contratos de entrada/salida separados de las filas |
 | Strategy + Adapter + Factory | Proveedores intercambiables por configuración |
 | App Factory | App configurable y testeable |
+| Reglas puras + coordinadores | Reglas que se prueban sin fakes; services y hooks que solo coordinan ([code-design.md §2](code-design.md)) |
+| Handler por caso de uso | Una operación por clase cuando el service crece ([backend.md §3.1](backend.md)) |
+| Unit of Work | Una transacción que abarca varios agregados, sin SQL en el service ([backend.md §3.2](backend.md)) |
 | Container / Presentational | Frontend: lógica en un hook/composable/servicio, vista sin estado |
 | Service layer + Facade | Frontend: services por feature sobre un único cliente HTTP |
 
-- **S:** DAO, Repository, Service y Router separados.
+- **S:** DAO, Repository, Service (o handlers), reglas puras y Router separados.
 - **O:** un proveedor nuevo es un Adapter nuevo; los services no cambian.
 - **L:** todos los adapters de un Port son intercambiables.
 - **I:** Ports pequeños por capacidad (`PaymentGateway`, `MessageSender`, `FileStoragePort`…).
