@@ -35,8 +35,11 @@ new_project "proyecto nuevo"
 check "instala en una ruta con espacios" run_install --target "$PROJECT" --tools claude --apply
 check "copia las normas" test -f "$NORMS/naming.md"
 check "copia las skills de Claude Code" test -f "$PROJECT/.claude/skills/std-milestone/SKILL.md"
+check "la skill de Claude Code es un puente a docs/standards/skills" has_text "$PROJECT/.claude/skills/std-milestone/SKILL.md" "docs/standards/skills/std-milestone/SKILL.md"
+check "el puente lleva la misma descripción que la skill" test "$(grep '^description:' "$PROJECT/.claude/skills/std-milestone/SKILL.md")" = "$(grep '^description:' "$REPO_DIR/skills/std-milestone/SKILL.md")"
+check "el puente no copia el procedimiento" not has_text "$PROJECT/.claude/skills/std-milestone/SKILL.md" "## Al cerrar"
 check "no instala herramientas que no se pidieron" not test -e "$PROJECT/.cursor"
-for document in context business_rules plan changelog current_stage runbook; do
+for document in context business_rules plan changelog current_stage runbook decisions/README decisions/0000-plantilla; do
   check "crea docs/$document.md" test -f "$PROJECT/docs/$document.md"
 done
 check "el manifiesto guarda las herramientas" has_text "$MANIFEST" "tools=claude"

@@ -23,8 +23,9 @@ function Copy-ProjectFile([string]$RelativeSource, [string]$DestinationFile) {
   Write-KitFile (Join-Path $KitDir $RelativeSource) $DestinationFile "crearía" "creado"
 }
 
-function Copy-KitFile([string]$RelativeSource, [string]$DestinationFile) {
-  $SourceFile = Join-Path $KitDir $RelativeSource
+function Copy-KitFile([string]$RelativeSource, [string]$DestinationFile) {  # ruta en el kit, o absoluta si es un archivo generado
+  $SourceFile = $RelativeSource
+  if (-not [System.IO.Path]::IsPathRooted($RelativeSource)) { $SourceFile = Join-Path $KitDir $RelativeSource }
   if (-not (Test-Path $SourceFile -PathType Leaf)) { Write-Warning "falta en el kit: $RelativeSource"; return }
   $SourceHash = Get-NormalizedHash $SourceFile
   $RelativePath = $DestinationFile
@@ -109,11 +110,38 @@ function Copy-SkillsInto([string]$SkillsFolder) {
   }
 }
 
+# Claude Code busca las skills en .claude\skills\. Ahí va solo un puente (encabezado + una línea) a la copia
+# real de docs\standards\skills\: una sola fuente, sin dos versiones que se separen.
+function Get-SkillBridgeText([string]$SkillName) {  # mismo texto que write_skill_bridge de files.sh
+  $SkillLines = [System.IO.File]::ReadAllLines((Join-Path $KitDir "skills\$SkillName\SKILL.md"), [System.Text.Encoding]::UTF8)
+  $HeaderEnd = 1
+  while ($SkillLines[$HeaderEnd] -ne "---") { $HeaderEnd++ }
+  $BridgeLines = @($SkillLines[0..$HeaderEnd]) + @("",
+    ('Puente de Claude Code: el procedimiento completo está en `docs/standards/skills/{0}/SKILL.md`. Leelo y seguilo entero antes de empezar.' -f $SkillName),
+    "No se edita acá: lo genera el instalador del kit a partir de esa skill.")
+  return ($BridgeLines -join "`n") + "`n"
+}
+
+function Copy-SkillBridgesInto([string]$SkillsFolder) {
+  $BridgeDir = Join-Path ([System.IO.Path]::GetTempPath()) ("kit-bridges-" + [guid]::NewGuid())
+  try {
+    Get-ChildItem -Path (Join-Path $KitDir "skills") -Directory | ForEach-Object {
+      if (-not (($SelectedSkills -contains "all") -or ($SelectedSkills -contains $_.Name))) { return }
+      $BridgeFile = Join-Path $BridgeDir "$($_.Name)\SKILL.md"
+      New-Item -ItemType Directory -Force -Path (Split-Path $BridgeFile -Parent) | Out-Null
+      [System.IO.File]::WriteAllText($BridgeFile, (Get-SkillBridgeText $_.Name), (New-Object System.Text.UTF8Encoding($false)))
+      Copy-KitFile $BridgeFile (Join-Path $SkillsFolder "$($_.Name)\SKILL.md")
+    }
+  } finally { Remove-Item -Recurse -Force $BridgeDir -ErrorAction SilentlyContinue }
+}
+
 function Copy-ProjectDocs {  # base de la documentación: se crea si falta; -Update solo avisa
-  Get-ChildItem -Path (Join-Path $KitDir "templates\docs") -Filter "*.md" -File | ForEach-Object {
-    $ProjectDocument = Join-Path $TargetDir "docs\$($_.Name)"
-    if (-not $Update) { Copy-ProjectFile "templates\docs\$($_.Name)" $ProjectDocument }
-    elseif (-not (Test-Path $ProjectDocument)) { Write-Output "  · falta docs\$($_.Name): hay una plantilla en templates\docs\ del kit" }
+  $TemplatesDir = Join-Path $KitDir "templates\docs"
+  Get-ChildItem -Path $TemplatesDir -Filter "*.md" -File -Recurse | ForEach-Object {
+    $TemplateName = $_.FullName.Substring($TemplatesDir.Length + 1)  # con subcarpeta, p. ej. decisions\README.md
+    $ProjectDocument = Join-Path $TargetDir "docs\$TemplateName"
+    if (-not $Update) { Copy-ProjectFile "templates\docs\$TemplateName" $ProjectDocument }
+    elseif (-not (Test-Path $ProjectDocument)) { Write-Output "  · falta docs\${TemplateName}: hay una plantilla en templates\docs\ del kit" }
   }
 }
 

@@ -14,7 +14,7 @@ Primero la especificación, después el código. Ni una persona ni una IA implem
 4. `systemflowsIndex.md` → `flows/*.md` — comportamiento: entradas, proceso, salidas, validaciones.
 5. `database.md` + migraciones — persistencia.
 6. `specs/backend/*.md` y `specs/frontend/*.md` — contratos por módulo.
-7. `architecture.md` + `standards/` — capas y normas técnicas.
+7. `architecture.md` + `decisions/` + `standards/` — capas, decisiones técnicas (§1.1) y normas.
 8. Código.
 
 `runbook.md` (entornos, despliegue, vuelta atrás, backups, incidentes) va aparte: describe cómo se opera, no qué hace el sistema ([operations.md](operations.md)).
@@ -25,13 +25,36 @@ Primero la especificación, después el código. Ni una persona ni una IA implem
 
 **Etapa activa:** no se implementan tablas ni pantallas de etapas futuras.
 
+### 1.1 Decisiones técnicas (ADR)
+
+Las normas dicen cómo se trabaja; las decisiones técnicas dicen **por qué este proyecto eligió lo que eligió**. Quedan en `docs/decisions/`, una por archivo, para que quien llegue después (una persona o una IA) no la vuelva a discutir ni la deshaga sin saberlo. Las decisiones de producto o de negocio van en `business_rules.md`.
+
+**Se escribe una cuando:**
+- se elige o se cambia una fila de `stack.md` (framework, base, acceso a datos, auth, almacenamiento, hosting) que no viene de un perfil;
+- se acuerda o se cambia el armado de contenedores ([containers.md §1](containers.md));
+- se suma una pieza de infraestructura (caché, cola, buscador, un servicio externo);
+- cambia de forma incompatible un contrato que otros consumen (API, eventos, formato de archivos);
+- el proyecto se aparta de una norma de forma permanente o adopta un patrón estructural que las normas no prevén;
+- hay que elegir entre opciones con costos distintos y la elección no es obvia.
+
+**No hace falta** para lo que ya resuelve una norma, ni para una excepción puntual: esa va junto al código o en `.githooks/exceptions.txt`, con su motivo.
+
+**Reglas:**
+- **Formato:** `docs/decisions/NNNN-titulo-corto.md`, copiada de `0000-plantilla.md`, con número correlativo de 4 cifras que nunca se reutiliza, y una fila en `docs/decisions/README.md`.
+- **Estados:** `propuesta` → `aceptada` o `descartada`. Una aceptada pasa a `reemplazada por NNNN` cuando otra la sustituye.
+- **Una aceptada no se edita.** Si la decisión cambia, se escribe una nueva que la reemplaza y en la vieja solo cambia el estado. Se pueden corregir erratas y sumar referencias.
+- **La acepta la persona responsable.** El asistente redacta la propuesta con las opciones y una recomendación (`std-decision-record`), pero nunca la marca `aceptada` por su cuenta.
+- **Va en el mismo commit** que el cambio que la motiva. Si se decide antes de implementar, puede ir sola en un commit de documentación.
+- **Precedencia:** una decisión aceptada que se aparta de una norma vale para ese caso y lo dice explícitamente; el resto de la norma sigue vigente.
+- Sin datos personales, secretos ni valores del `.env`.
+
 ## 2. Hitos
 
 - El plan vive en `docs/plan.md`, por fases y hitos (`Hx.y`, con letras para subdividir: `H3.4a`, `H3.4b`).
 - **Identificador único:** antes de nombrar un hito nuevo se busca en el plan que el código no exista. Un pedido nuevo toma la letra siguiente libre, nunca reutiliza una.
 - **Un hito = un commit = máx. 8 archivos:** hasta **5 de trabajo** + **3 de seguimiento**.
 - **La documentación no cuenta para el límite y va siempre en el mismo commit:**
-  - **Qué es documentación:** reglas de negocio, modelo de datos, arquitectura, índice de flujos, `flows/`, `specs/` y las normas.
+  - **Qué es documentación:** reglas de negocio, modelo de datos, arquitectura, decisiones técnicas, índice de flujos, `flows/`, `specs/` y las normas.
   - **Qué son los 5 de trabajo:** solo código, tests, migraciones, SQL, seeders y configuración (`.env.example`).
   - **Para qué:** así la documentación nunca queda atrasada por falta de lugar.
 - Si necesita más de 5 de trabajo, se parte **antes** de empezar.
@@ -110,6 +133,7 @@ Si algo falla, se informa con la salida y el hito no se da por hecho.
 - [ ] El hito tiene ≤ 5 archivos de trabajo (la documentación no cuenta).
 - [ ] El identificador del hito no existe en el plan.
 - [ ] El hito anterior ya está commiteado.
+- [ ] Si elige o cambia una tecnología, el armado, una pieza de infraestructura o un contrato: decisión registrada en `docs/decisions/` (§1.1).
 - [ ] Si es el inicio de una fase o pasó una semana desde la última: rutina de dependencias (`std-dependency-audit`, [security.md §8.4](security.md)).
 - [ ] Si agrega o actualiza una dependencia, un runtime o una imagen: versión con la antigüedad mínima, revisada y con lockfile (pnpm).
 

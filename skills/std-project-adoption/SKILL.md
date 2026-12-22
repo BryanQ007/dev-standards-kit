@@ -43,7 +43,7 @@ Las normas están en **`docs/standards/`** (empezando por `README.md` y `stack.m
    | Contenedores | `containers.md` | ¿el armado está acordado y anotado? · imágenes de fuentes confiables, con versión exacta y digest · contenedores como root · secretos o `.env` en la imagen · base expuesta · entornos que comparten base o volumen |
    | Operación | `operations.md` | **¿hay backup y se restauró alguno?** · ¿se sabe volver a la versión anterior? · control de estado · logs sin `request_id` o con datos personales · alertas sin responsable · `docs/runbook.md` |
    | Nombres | `naming.md` | nombres genéricos (`data`, `res`, `get`) |
-   | Documentación y proceso | `workflow.md`, `flows.md` | ¿hay `docs/` con reglas, flujos y specs? ¿plan, changelog y estado actual? ¿la documentación dice qué está construido y qué es diseño? |
+   | Documentación y proceso | `workflow.md`, `flows.md` | ¿hay `docs/` con reglas, flujos y specs? ¿plan, changelog y estado actual? ¿la documentación dice qué está construido y qué es diseño? · ¿están registradas las decisiones técnicas principales (`docs/decisions/`)? |
 
 4. **Verificar** cada hallazgo antes de anotarlo: leer el contexto y descartar los falsos positivos. Si el proyecto tiene una razón documentada para apartarse de una norma, se respeta y se anota como **excepción aceptada**.
 5. **Informe de adopción** en `docs/adoption_report.md`. Si se instaló con `--adopt`, la plantilla ya está ahí y se completa; si no, se crea con la misma estructura (o va en la respuesta, si la persona lo prefiere).

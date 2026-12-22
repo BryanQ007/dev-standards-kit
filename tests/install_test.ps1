@@ -40,8 +40,13 @@ try {
   Invoke-Install @{ Target = $Project; Tools = "claude"; Apply = $true } | Out-Null
   Test-That "instala en una ruta con espacios" (Test-Path "$Norms\naming.md")
   Test-That "copia las skills de Claude Code" (Test-Path "$Project\.claude\skills\std-milestone\SKILL.md")
+  $SkillBridge = [System.IO.File]::ReadAllText("$Project\.claude\skills\std-milestone\SKILL.md")
+  $SkillDescription = ([System.IO.File]::ReadAllLines("$RepoDir\skills\std-milestone\SKILL.md") | Where-Object { $_ -like "description:*" })
+  Test-That "la skill de Claude Code es un puente a docs/standards/skills" ($SkillBridge.Contains("docs/standards/skills/std-milestone/SKILL.md"))
+  Test-That "el puente lleva la misma descripción que la skill" ($SkillBridge.Contains($SkillDescription))
+  Test-That "el puente no copia el procedimiento" (-not $SkillBridge.Contains("## Al cerrar"))
   Test-That "no instala herramientas que no se pidieron" (-not (Test-Path "$Project\.cursor"))
-  foreach ($Document in "context", "business_rules", "plan", "changelog", "current_stage", "runbook") {
+  foreach ($Document in "context", "business_rules", "plan", "changelog", "current_stage", "runbook", "decisions\README", "decisions\0000-plantilla") {
     Test-That "crea docs\$Document.md" (Test-Path "$Project\docs\$Document.md")
   }
   $ManifestBefore = [System.IO.File]::ReadAllText($Manifest)

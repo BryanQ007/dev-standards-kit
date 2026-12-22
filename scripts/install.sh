@@ -164,7 +164,7 @@ if is_tool_selected claude; then
   copy_kit_file "rules/claude/CLAUDE.md" "$TARGET_DIR/CLAUDE.md"
   # Sin copia en el proyecto si las skills son personales; --update respeta cómo estaba instalado.
   if [ "$IS_UPDATE" -eq 1 ] && ! ls -d "$TARGET_DIR"/.claude/skills/std-* >/dev/null 2>&1; then :
-  elif [ "$IS_PERSONAL_SKILLS" -eq 0 ]; then copy_skills_into "$TARGET_DIR/.claude/skills"; fi
+  elif [ "$IS_PERSONAL_SKILLS" -eq 0 ]; then copy_skill_bridges_into "$TARGET_DIR/.claude/skills"; fi
 fi
 if is_tool_selected agents; then
   echo "AGENTS.md (Codex, Cursor, Jules, Zed, Aider…)"

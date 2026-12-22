@@ -25,7 +25,7 @@ Las tecnologías concretas de cada caja están en [stack.md §1](stack.md).
 
 ```text
 <proyecto>/
-├─ docs/               documentación compartida (contexto, reglas, flujos, specs, plan)
+├─ docs/               documentación compartida (contexto, reglas, flujos, specs, decisiones, plan)
 │  └─ standards/       estas normas + stack.md
 ├─ <frontend>/         app cliente
 ├─ <backend>/          API (puede vivir en su propio repo)

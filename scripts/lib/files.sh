@@ -27,8 +27,8 @@ copy_project_file() {
   write_file "$KIT_DIR/$1" "$2" "crearía" "creado"
 }
 
-copy_kit_file() {  # $1 = ruta en el kit, $2 = destino
-  source_file="$KIT_DIR/$1"
+copy_kit_file() {  # $1 = ruta en el kit (o absoluta, si es un archivo generado), $2 = destino
+  case "$1" in /*) source_file="$1" ;; *) source_file="$KIT_DIR/$1" ;; esac
   destination_file="$2"
   relative_path=${destination_file#"$TARGET_DIR/"}
   if [ ! -f "$source_file" ]; then echo "  ! falta en el kit: $1" >&2; return 1; fi
@@ -120,9 +120,31 @@ copy_skills_into() {
   done
 }
 
+# Claude Code busca las skills en .claude/skills/. Ahí va solo un puente (encabezado + una línea) a la copia
+# real de docs/standards/skills/: una sola fuente, sin dos versiones que se separen.
+write_skill_bridge() {  # $1 = skill; mismo texto que Get-SkillBridgeText de files.ps1
+  tr -d '\r' < "$KIT_DIR/skills/$1/SKILL.md" | awk 'NR == 1 { print; next } { print } /^---$/ { exit }'
+  printf '\n%s\n%s\n' \
+    "Puente de Claude Code: el procedimiento completo está en \`docs/standards/skills/$1/SKILL.md\`. Leelo y seguilo entero antes de empezar." \
+    "No se edita acá: lo genera el instalador del kit a partir de esa skill."
+}
+
+copy_skill_bridges_into() {
+  bridge_dir=$(mktemp -d)
+  for skill_dir in "$KIT_DIR"/skills/*/; do
+    skill_name=$(basename -- "$skill_dir")
+    is_skill_selected "$skill_name" || continue
+    mkdir -p "$bridge_dir/$skill_name"
+    write_skill_bridge "$skill_name" > "$bridge_dir/$skill_name/SKILL.md"
+    copy_kit_file "$bridge_dir/$skill_name/SKILL.md" "$1/$skill_name/SKILL.md"
+  done
+  rm -rf "$bridge_dir"
+}
+
 copy_project_docs() {  # base de la documentación: se crea si falta; --update solo avisa
-  for template_file in "$KIT_DIR"/templates/docs/*.md; do
-    template_name=$(basename -- "$template_file")
+  for template_file in "$KIT_DIR"/templates/docs/*.md "$KIT_DIR"/templates/docs/*/*.md; do
+    [ -f "$template_file" ] || continue
+    template_name=${template_file#"$KIT_DIR/templates/docs/"}  # con subcarpeta, p. ej. decisions/README.md
     if [ "$IS_UPDATE" -eq 0 ]; then copy_project_file "templates/docs/$template_name" "$TARGET_DIR/docs/$template_name"
     elif [ ! -e "$TARGET_DIR/docs/$template_name" ]; then
       echo "  · falta docs/$template_name: hay una plantilla en templates/docs/ del kit"

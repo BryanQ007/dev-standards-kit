@@ -3,6 +3,8 @@
 > **Este archivo lo completa cada proyecto.** Las demás normas son independientes de la tecnología; acá se declara con qué se implementan. Si un dato no aplica, poné `—`. Para completarlo con ayuda: skill `std-stack-setup`, o copiá un perfil de `profiles/` del kit.
 >
 > Las normas y las skills leen de acá: las carpetas, los comandos de verificación y las equivalencias de cada patrón.
+>
+> Elegir o cambiar una fila que no viene de un perfil deja una decisión técnica en `docs/decisions/` ([workflow.md §1.1](workflow.md)).
 
 ## 1. Tecnologías
 

@@ -34,11 +34,12 @@ dev-standards-kit/
 │  ├─ std-database-migration/ · std-flow-design/ · std-code-review/
 │  ├─ std-dependency-audit/     rutina de paquetes, Docker y runtimes
 │  ├─ std-bugfix/               corregir un error: reproducir, test que falla, corregir
+│  ├─ std-decision-record/      registrar una decisión técnica (ADR): opciones, decisión y consecuencias
 │  └─ std-release/              preparar un despliegue y su vuelta atrás
 ├─ rules/            un puente por herramienta: resumen corto que apunta a docs/standards/
 │  ├─ agents/AGENTS.md · claude/CLAUDE.md · gemini/GEMINI.md
 │  ├─ cursor/rules/*.mdc · copilot/… · windsurf/rules/*.md · cline/*.md
-├─ templates/        docs/ (context, business_rules, plan, changelog, current_stage, runbook) · adoption_report.md (la deja --adopt)
+├─ templates/        docs/ (context, business_rules, plan, changelog, current_stage, runbook, decisions/) · adoption_report.md (la deja --adopt)
 │  ├─ githooks/         pre-commit y check_files.sh (los copia --ci)
 │  └─ ci/               GitHub Actions: una plantilla por perfil y una genérica (las copia --ci)
 ├─ install.sh · install.ps1 · install.cmd   ★ abren el menú de instalación (Tutorial 0)
@@ -143,8 +144,10 @@ mi-proyecto/
 ├─ docs/standards/skills/     procedimientos
 ├─ docs/standards/.kit-manifest   versión del kit y huella de cada archivo (lo usa --update; se commitea)
 ├─ docs/                      context, business_rules, plan, changelog, current_stage y runbook (se crean si faltan)
+├─ docs/decisions/            decisiones técnicas: índice y plantilla (se crean si faltan)
 ├─ docs/adoption_report.md    (solo en modo adopción)
 ├─ .githooks/, .github/workflows/checks.yml   (solo con --ci)
+├─ .claude/skills/<skill>/SKILL.md   (solo con Claude Code) puente: el encabezado de la skill y una línea que apunta a docs/standards/skills/
 └─ AGENTS.md, .cursor/rules/, .github/…   (solo las herramientas elegidas)
 ```
 
@@ -175,6 +178,7 @@ Qué hace con cada archivo:
 | `stack.md` | No lo toca. Avisa si cambió la plantilla o el perfil |
 | `docs/` (plan, changelog, estado actual…) | No lo toca. Avisa si falta alguno |
 
+- **Las skills de `.claude/skills/` son puentes:** el procedimiento real está una sola vez, en `docs/standards/skills/`. Si ajustaste una skill en `.claude/skills/`, al actualizar te queda el puente en `.new`: pasá tu ajuste a la copia de `docs/standards/skills/` y quedate con el puente.
 - **Usa las herramientas y las skills ya instaladas.** Para sumar otra, instalala sin `--update` (`--tools cursor --apply`): queda anotada para la próxima.
 - **Proyectos instalados antes de la 1.4.0:** no tienen manifiesto. La primera vez se detecta lo instalado y cada archivo se compara con las versiones publicadas del kit.
 - **`--force`** reemplaza también lo que modificaste, con respaldo `.bak` (`.bak.1`, `.bak.2`…). Conserva `docs/`, y `stack.md` salvo que pidas un perfil con `--stack`.
@@ -202,7 +206,7 @@ Es la forma más simple: un menú en la consola pregunta qué instalar.
 3. Elegí una opción:
    ```text
    ==================================================
-     dev-standards-kit 1.7.0 · instalador
+     dev-standards-kit 1.8.0 · instalador
    ==================================================
      1. Instalar todas las skills y las reglas de las herramientas que elijas
      2. Instalar eligiendo skills y herramientas
@@ -562,6 +566,18 @@ Qué pide cada nivel: `levels.md §2`.
 
 ---
 
+## Tutorial 12 — Registrar las decisiones técnicas
+
+La regla está en `workflow.md §1.1`. El instalador crea `docs/decisions/` con el índice (`README.md`) y la plantilla (`0000-plantilla.md`); en un proyecto que ya tenía el kit, `--update` avisa que faltan y los copiás de `templates/docs/decisions/`.
+
+1. **Cuándo:** al elegir o cambiar una tecnología de `stack.md`, el armado de contenedores, una pieza de infraestructura (caché, cola, servicio externo) o un contrato que otros consumen, y al apartarse de una norma para siempre.
+2. **Cómo:** pedile a tu asistente *"registrá la decisión con std-decision-record"*. Lee lo que ya está decidido, compara al menos dos opciones y deja el archivo `NNNN-titulo.md` como `propuesta`, con una recomendación.
+3. **Decidís vos:** el asistente nunca la marca `aceptada`. Cuando la aceptás, cambia el estado y la fecha, y lleva las consecuencias a `stack.md` y al plan.
+4. **Si cambia de opinión el proyecto:** no se edita la vieja. Se escribe una nueva que la reemplaza, y la vieja queda como `reemplazada por NNNN`.
+5. **En un proyecto que ya existe:** registrá las decisiones grandes ya tomadas (framework, base, armado, hosting) como `aceptada`. Si no se sabe el motivo original, se dice; no se inventa.
+
+---
+
 ## Instalación manual por herramienta
 
 Siempre, para cualquier herramienta:
@@ -578,7 +594,7 @@ Después, según la herramienta:
 | **Windsurf** | `rules/windsurf/rules/*.md` | `.windsurf/rules/` |
 | **Cline** | `rules/cline/*.md` | `.clinerules/` |
 | **Gemini CLI** / Gemini Code Assist | `rules/gemini/GEMINI.md` + `AGENTS.md` | `GEMINI.md` en la raíz |
-| **Claude Code** (CLI, VS Code, JetBrains, desktop, web) | `rules/claude/CLAUDE.md` y `skills/*` | `CLAUDE.md` en la raíz · `.claude/skills/<skill>/SKILL.md` (del proyecto) o `~/.claude/skills/<skill>/SKILL.md` (personales, con `--personal-skills`) |
+| **Claude Code** (CLI, VS Code, JetBrains, desktop, web) | `rules/claude/CLAUDE.md` y `skills/*` | `CLAUDE.md` en la raíz · `.claude/skills/<skill>/SKILL.md` (del proyecto: un puente a `docs/standards/skills/`, generado por el instalador) o `~/.claude/skills/<skill>/SKILL.md` (personales, con `--personal-skills`: la skill completa) |
 | **JetBrains AI Assistant** u otras | apuntá sus reglas de proyecto a `docs/standards/README.md` y `stack.md`, o copiá el texto de `AGENTS.md` | según la herramienta |
 
 **Cómo carga cada herramienta las reglas:**

@@ -122,7 +122,7 @@ if (Test-ToolSelected "claude") {
   Copy-KitFile "rules\claude\CLAUDE.md" (Join-Path $TargetDir "CLAUDE.md")
   # Sin copia en el proyecto si las skills son personales; -Update respeta cómo estaba instalado.
   $HasProjectSkills = Test-Path (Join-Path $TargetDir ".claude\skills\std-*")
-  if (-not $PersonalSkills -and (-not $Update -or $HasProjectSkills)) { Copy-SkillsInto (Join-Path $TargetDir ".claude\skills") }
+  if (-not $PersonalSkills -and (-not $Update -or $HasProjectSkills)) { Copy-SkillBridgesInto (Join-Path $TargetDir ".claude\skills") }
 }
 if (Test-ToolSelected "agents") {
   Write-Output "AGENTS.md (Codex, Cursor, Jules, Zed, Aider...)"

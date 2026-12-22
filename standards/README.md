@@ -66,6 +66,8 @@ Valen para todos los niveles. El **nivel** del proyecto (`stack.md §1`; sin dec
 
 19. **Accesible para cualquier persona** ([accessibility.md](accessibility.md)): WCAG 2.2 AA; todo se puede hacer con teclado, con labels y foco visible. Los flujos críticos se prueban en el navegador ([testing.md §5](testing.md)).
 
+20. **Las decisiones técnicas quedan escritas** ([workflow.md §1.1](workflow.md)): elegir o cambiar una tecnología, el armado, una pieza de infraestructura o un contrato deja una decisión en `docs/decisions/`, con las opciones que se compararon. La propone el asistente y la acepta la persona; una aceptada no se edita, se reemplaza.
+
 ## Reglas de trabajo por hito (resumen)
 
 - **Un hito = un commit = máx. 8 archivos:** hasta **5 de trabajo** + **3 de seguimiento** (plan, changelog, estado actual). En un `prototipo`, hasta 10 de trabajo.

@@ -26,6 +26,7 @@ En **`docs/standards/skills/<procedimiento>/SKILL.md`** hay procedimientos en Ma
 | Tarea | Procedimiento |
 |---|---|
 | Definir o cambiar el stack | `std-stack-setup` |
+| Registrar una decisión técnica (tecnología, armado, infraestructura, contrato) | `std-decision-record` |
 | Adoptar el estándar en un proyecto que ya existe, o revisar el cumplimiento | `std-project-adoption` |
 | Empezar, partir o cerrar un hito | `std-milestone` |
 | Terminar un hito: stage y mensaje de commit recomendado, a nombre de la persona | `std-commit-handoff` |
@@ -65,6 +66,7 @@ En **`docs/standards/skills/<procedimiento>/SKILL.md`** hay procedimientos en Ma
 - **Errores:** reproducir, escribir un test que falle y recién ahí corregir (`std-bugfix`). **API y fechas** (`architecture.md §4`): límite de peticiones, `row_version`, `Idempotency-Key`; momentos en UTC y días como `date`.
 - **Operación** (`docs/standards/operations.md`): logs en JSON con `request_id` y sin datos personales; migraciones compatibles con la versión anterior; backup restaurado y vuelta atrás conocida antes de desplegar (`std-release`). El asistente nunca despliega, restaura ni corre migraciones en un entorno compartido por su cuenta.
 - **Contenedores** (`docs/standards/containers.md`): preguntar a la persona el armado (separado o monolítico) antes del primer `Dockerfile` y anotarlo en `stack.md §1.1`; imágenes oficiales o verificadas, con versión exacta y digest; etapas, usuario sin privilegios y ningún secreto en la imagen; un `compose` por entorno sobre la misma imagen.
+- **Decisiones técnicas** (`docs/standards/workflow.md §1.1`): elegir o cambiar una tecnología, el armado de contenedores, una pieza de infraestructura o un contrato deja una decisión en `docs/decisions/` (`std-decision-record`). El asistente la propone; la acepta la persona. Una aceptada no se edita: se reemplaza.
 - **Diseño, rendimiento y accesibilidad:** funciones de hasta 40 líneas, 4 parámetros y complejidad 10; cada `RN-xx` que se decide con datos es una función pura; ningún import al interior de otro módulo (`code-design.md`). Listados paginados y sin consultas dentro de bucles (`performance.md`). Elementos nativos, teclado, labels y foco visible (`accessibility.md`); los flujos críticos, probados en el navegador (`testing.md §5`).
 - Nombres compuestos y descriptivos, en inglés; documentación en el idioma del equipo.
 - Un hito = máx. 5 archivos de trabajo + 3 de seguimiento (plan, changelog con "Cómo se usa" y "Comandos ejecutados", estado actual).

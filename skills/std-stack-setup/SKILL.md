@@ -28,4 +28,5 @@ Las normas de `docs/standards/` son independientes de la tecnología; **`docs/st
    Si hay un perfil parecido en `profiles/` del kit, partir de él.
 5. **Ajustar los puentes de las herramientas** si las extensiones cambian: los `globs` de `.cursor/rules/*.mdc`, los `applyTo` de `.github/instructions/*.instructions.md` y los de `.windsurf/rules/`.
 6. **No escribir código de la app** en este paso. Si el cambio es de una tecnología ya usada, es un hito propio: actualizar `stack.md`, revisar qué normas cambian de equivalencia y planificar la migración.
-7. **Informar** qué quedó definido, qué comandos se probaron y qué quedó como decisión pendiente.
+7. **Registrar las decisiones** con `std-decision-record`: el armado de contenedores, cada tecnología elegida que no venga de un perfil y todo cambio de tecnología. Quedan `propuesta` hasta que la persona las acepta.
+8. **Informar** qué quedó definido, qué comandos se probaron y qué quedó como decisión pendiente.

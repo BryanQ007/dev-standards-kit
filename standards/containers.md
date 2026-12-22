@@ -7,7 +7,7 @@ La meta: **la misma imagen corre igual en todos los entornos, sale de una fuente
 
 ## 1. El armado: se pregunta, nunca se supone
 
-Antes de escribir el primer `Dockerfile`, **la persona elige el armado**. El asistente pregunta, propone una opción con su porqué y no avanza sin respuesta. Lo elegido queda en `stack.md §1.1`, con la lista de servicios.
+Antes de escribir el primer `Dockerfile`, **la persona elige el armado**. El asistente pregunta, propone una opción con su porqué y no avanza sin respuesta. Lo elegido queda en `stack.md §1.1`, con la lista de servicios, y el porqué en una decisión técnica (`docs/decisions/`, [workflow.md §1.1](workflow.md)).
 
 | Armado | Qué contenedores | Cuándo conviene |
 |---|---|---|
@@ -16,7 +16,7 @@ Antes de escribir el primer `Dockerfile`, **la persona elige el armado**. El asi
 
 - **La base y el almacenamiento nunca van dentro de la imagen de la aplicación**, en ningún armado: tienen su propio ciclo de vida, sus backups y sus datos.
 - **Un proceso por contenedor.** Nada de supervisores que arrancan varios servicios en la misma imagen.
-- **Cambiar de armado es un hito propio:** se actualizan `stack.md`, los `Dockerfile`, los `compose` y el runbook.
+- **Cambiar de armado es un hito propio:** se escribe una decisión que reemplaza a la anterior y se actualizan `stack.md`, los `Dockerfile`, los `compose` y el runbook.
 
 ## 2. Imágenes confiables
 

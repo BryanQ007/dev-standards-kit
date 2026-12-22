@@ -25,6 +25,7 @@ Según el área que se toque, leer además (o usar la skill correspondiente):
 - Tests: [docs/standards/testing.md](docs/standards/testing.md) · skill `std-backend-tests`
 - Flujos: [docs/standards/flows.md](docs/standards/flows.md) · skill `std-flow-design`
 - Hitos y commits: [docs/standards/workflow.md](docs/standards/workflow.md) · skill `std-milestone`
+- Decisiones técnicas: `docs/decisions/` · skill `std-decision-record` ([docs/standards/workflow.md §1.1](docs/standards/workflow.md)). Las propone el asistente; las acepta la persona.
 - Operación y despliegue: [docs/standards/operations.md](docs/standards/operations.md) · skill `std-release`. No desplegar, restaurar ni correr migraciones en un entorno compartido por cuenta propia.
 - Contenedores: [docs/standards/containers.md](docs/standards/containers.md). Preguntar el armado (separado o monolítico) antes del primer `Dockerfile`.
 - Diseño del código (funciones, reglas puras, límites entre módulos): [docs/standards/code-design.md](docs/standards/code-design.md).

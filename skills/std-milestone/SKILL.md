@@ -15,7 +15,7 @@ La norma es **`docs/standards/workflow.md`** (y `security.md`). Esta skill no la
 4. **Identificador:** si es un pedido nuevo, buscar en el plan que el código (`Hx.yz`) no exista.
 5. **Contar archivos de trabajo** (código, tests, migraciones, SQL, configuración; la documentación no cuenta). Si son más de 5 (10 en un `prototipo`, `levels.md §2`), partir el hito (`Hx.ya`, `Hx.yb`) y anotarlo en el plan **antes** de empezar.
 6. Si depende de una migración que todavía no se corrió en el entorno en vivo, ordenar los hitos para no romperlo.
-7. Si hay una decisión que es de la persona (un valor de negocio, una opción de diseño), preguntarla antes, con una opción recomendada.
+7. Si hay una decisión que es de la persona (un valor de negocio, una opción de diseño), preguntarla antes, con una opción recomendada. Si es técnica y está en la lista de `workflow.md §1.1`, registrarla con `std-decision-record`.
 8. **Dependencias:**
    - si el hito empieza una fase, o pasó una semana desde la última revisión, correr `std-dependency-audit`;
    - si el hito necesita un paquete, un runtime o una imagen nuevos, elegir una versión con la antigüedad mínima, instalarla con **pnpm** (o el gestor del backend con lockfile) e informarla con su fecha y su motivo.

@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.8.0 — 2026-12-21
+
+**Decisiones técnicas (ADR): `workflow.md §1.1`**
+- Cuándo se escribe una: elegir o cambiar una tecnología de `stack.md`, el armado de contenedores, una pieza de infraestructura, un contrato incompatible, o apartarse de una norma para siempre.
+- Una por archivo en `docs/decisions/NNNN-titulo.md`, con índice. Estados `propuesta`, `aceptada`, `descartada` y `reemplazada por NNNN`. **Una aceptada no se edita: se reemplaza.**
+- La redacta el asistente con las opciones y una recomendación; la acepta la persona. Va en el mismo commit que el cambio y no cuenta para el límite del hito.
+- Plantillas nuevas `templates/docs/decisions/README.md` y `0000-plantilla.md`. El instalador ahora copia también las subcarpetas de `templates/docs/`.
+- Skill nueva **`std-decision-record`**.
+
+**Skills de Claude Code sin duplicar**
+- Antes, cada skill quedaba dos veces, idéntica: en `docs/standards/skills/` y en `.claude/skills/`. Si alguien editaba una, las dos copias se separaban.
+- Ahora `.claude/skills/<skill>/SKILL.md` es un **puente** que genera el instalador: el mismo encabezado (nombre y descripción, que Claude Code usa para activarla) y una línea que apunta al procedimiento real en `docs/standards/skills/`. En una instalación completa, `.claude/skills/` pasa de 58 KB a 10 KB.
+- `--update` convierte las skills que el proyecto no modificó. Si ajustaste alguna en `.claude/skills/`, queda el puente en `.new`: pasá el ajuste a `docs/standards/skills/`.
+- Las skills personales (`--personal-skills`) siguen completas: fuera del proyecto no hay `docs/` al que apuntar.
+
+**Al día:** `levels.md`, el índice de normas (regla 20), `stack.md`, `containers.md`, `architecture.md`, las skills de stack, hitos, revisión y adopción, el informe de adopción, las reglas de cada herramienta y los tests de los instaladores (con el puente de las skills). README: Tutorial 12.
+
+**Para actualizar un proyecto:** `--update` avisa que falta `docs/decisions/`; copiá la carpeta desde `templates/docs/decisions/` del kit.
+
 ## 1.7.0 — 2026-12-21
 
 **Diseño del código: norma nueva `standards/code-design.md`**

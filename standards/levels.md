@@ -27,6 +27,7 @@ Solo lo de esta tabla. En estos temas, la tabla gana sobre la norma del área; e
 | Documentos antes del código ([workflow.md §1](workflow.md)) | `context.md` y las reglas `RN-xx` que se implementan | + el flujo de lo que se toca | Todos |
 | Archivos de trabajo por hito ([workflow.md §2](workflow.md)) | Hasta 10 | Hasta 5 | Hasta 5 |
 | Changelog | Una línea por hito | Completo | Completo |
+| Decisiones técnicas ([workflow.md §1.1](workflow.md)) | Las que cambian `stack.md` o el armado, con contexto y decisión | Todas las de §1.1 | Todas las de §1.1 |
 | Tests ([testing.md](testing.md)) | Unitario de cada `RN-xx` | + integración de las acciones críticas y del aislamiento entre organizaciones, y el flujo principal en el navegador | Todo `testing.md` |
 | Histórico de estados por trigger ([database.md](database.md)) | Se puede posponer | Completo | Completo |
 | Revisión de pantallas ([responsive.md](responsive.md)) | 390 y 1280 px | 390, 768 y 1280 px | 390, 768 y 1280 px |

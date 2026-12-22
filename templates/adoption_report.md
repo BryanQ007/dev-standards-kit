@@ -42,7 +42,7 @@ Secretos versionados, datos personales reales, dependencias comprometidas o vuln
 | Contenedores | `containers.md` | % | ¿Armado acordado? ¿Imágenes confiables y sin root? |
 | Operación | `operations.md` | % | ¿Backup restaurado alguna vez? ¿Vuelta atrás probada? ¿Runbook? |
 | Nombres | `naming.md` | % | |
-| Documentación y proceso | `workflow.md`, `flows.md` | % | |
+| Documentación y proceso | `workflow.md`, `flows.md` | % | ¿Decisiones técnicas registradas en `docs/decisions/`? |
 
 ## 4. Hallazgos
 
