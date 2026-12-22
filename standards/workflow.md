@@ -14,7 +14,7 @@ Primero la especificación, después el código. Ni una persona ni una IA implem
 4. `systemflowsIndex.md` → `flows/*.md` — comportamiento: entradas, proceso, salidas, validaciones.
 5. `database.md` + migraciones — persistencia.
 6. `specs/backend/*.md` y `specs/frontend/*.md` — contratos por módulo.
-7. `architecture.md` + `decisions/` + `standards/` — capas, decisiones técnicas (§1.1) y normas.
+7. `architecture.md` + `decisions/` + `standards/` — capas, decisiones técnicas (§1.1) y normas, con las reglas propias del proyecto en `standards/project-rules.md`.
 8. Código.
 
 `runbook.md` (entornos, despliegue, vuelta atrás, backups, incidentes) va aparte: describe cómo se opera, no qué hace el sistema ([operations.md](operations.md)).

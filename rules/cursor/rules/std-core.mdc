@@ -7,7 +7,7 @@ alwaysApply: true
 
 Fuente de verdad: `docs/standards/README.md`. Este archivo solo resume y apunta.
 
-- **Stack:** tecnologías de front y back, carpetas, equivalencias de patrones y comandos en `docs/standards/stack.md`. Leerlo antes de tocar código; no agregar tecnologías que no figuren ahí sin acordarlo.
+- **Stack:** tecnologías de front y back, carpetas, equivalencias de patrones y comandos en `docs/standards/stack.md`. Leerlo antes de tocar código, junto con `docs/standards/project-rules.md` (reglas propias del proyecto, que suman a las normas); no agregar tecnologías que no figuren ahí sin acordarlo.
 - Ningún archivo de código supera 200 líneas; una responsabilidad por archivo.
 - Reglas de negocio solo en los services del backend; todo acceso a datos filtrado por organización.
 - Bajas lógicas: nada de negocio se borra; "Dar de baja" con motivo.

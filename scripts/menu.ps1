@@ -9,6 +9,7 @@ $Installer = Join-Path $KitDir "scripts\install.ps1"
 $KitVersion = (Get-Content (Join-Path $KitDir "VERSION") -ErrorAction SilentlyContinue | Select-Object -First 1)
 $MenuIdes = @("vscode", "cursor", "windsurf", "jetbrains")
 $MenuAis = @("claude", "codex", "antigravity", "copilot", "gemini", "cline")
+$MenuAreas = @("frontend", "backend", "database", "containers")
 $SkillNames = @(Get-ChildItem -Path (Join-Path $KitDir "skills") -Directory | ForEach-Object { $_.Name })
 $StackNames = @(Get-ChildItem -Path (Join-Path $KitDir "profiles") -Filter "*.md" -File | ForEach-Object { $_.BaseName })
 
@@ -101,6 +102,29 @@ function Read-SkillsChoice {
   return $PickedSkills
 }
 
+function Read-AreasChoice {  # qué tiene el proyecto: define qué normas, skills y reglas se instalan
+  Show-Title "qué tiene el proyecto"
+  Write-Host "  1. frontend     pantallas: normas de frontend, responsive, diseño y accesibilidad"
+  Write-Host "  2. backend      API, reglas de negocio e integraciones"
+  Write-Host "  3. database     base de datos, migraciones y seeders"
+  Write-Host "  4. containers   Docker: Dockerfile y compose"
+  Write-Host "  Lo común (arquitectura, seguridad, tests, hitos, operación, rendimiento) se instala siempre."
+  $TypedAreas = Read-Answer "Números de las áreas, separados por espacio (Enter = todas, 'ninguna' = solo lo común)" ""
+  if ($TypedAreas -eq "") { return @("all") }
+  if ($TypedAreas -eq "ninguna") { return @("none") }
+  $PickedAreas = @(Select-FromList $MenuAreas $TypedAreas)
+  if ($PickedAreas.Count -eq 0) { Write-Host "  Ninguna válida: se instalan todas."; return @("all") }
+  return $PickedAreas
+}
+
+function Test-UncommittedChanges([string]$TargetFolder) {
+  if (-not (Get-Command git -ErrorAction SilentlyContinue)) { return $false }
+  $PreviousPreference = $ErrorActionPreference; $ErrorActionPreference = "Continue"
+  try { $GitStatus = & git -C $TargetFolder status --porcelain 2>$null } catch { $GitStatus = $null }
+  finally { $ErrorActionPreference = $PreviousPreference }
+  return [bool]$GitStatus
+}
+
 function Show-Choices([string[]]$Items) {
   for ($ChoiceIndex = 0; $ChoiceIndex -lt $Items.Count; $ChoiceIndex++) { Write-Host ("  {0}. {1}" -f ($ChoiceIndex + 1), $Items[$ChoiceIndex]) }
 }
@@ -157,16 +181,17 @@ function Read-ToolsChoice {
   return $ToolKeys
 }
 
-function Invoke-Installation([string]$TargetFolder, [string]$StackName, [string[]]$Skills, [string[]]$Tools, [bool]$IsAdopt) {
+function Invoke-Installation([string]$TargetFolder, [string]$StackName, [string[]]$Skills, [string[]]$Tools, [bool]$IsAdopt, [string[]]$Areas) {
   $WantsChecks = (Read-Answer "¿Agregar los controles automáticos: pre-commit y GitHub Actions? (s/N)" "N") -match '^(s|si|sí)$'
   Show-Title "resumen"
   Write-Host "  Proyecto:     $TargetFolder"
   Write-Host ("  Stack:        " + $(if ($StackName -ne "") { $StackName } else { "plantilla en blanco" }))
+  Write-Host ("  Áreas:        " + ($Areas -join ","))
   Write-Host ("  Skills:       " + ($Skills -join ","))
   Write-Host ("  Herramientas: " + ($Tools -join ","))
   Write-Host ("  Controles:    " + $(if ($WantsChecks) { "pre-commit y GitHub Actions" } else { "sin controles automáticos" }))
   if ($IsAdopt) { Write-Host "  Modo:         adopción (no pisa nada)" }
-  $InstallerArguments = @{ Target = $TargetFolder; Skills = $Skills; Tools = $Tools }
+  $InstallerArguments = @{ Target = $TargetFolder; Skills = $Skills; Tools = $Tools; Areas = $Areas }
   if ($StackName -ne "") { $InstallerArguments.Stack = $StackName }
   if ($IsAdopt) { $InstallerArguments.Adopt = $true }
   if ($WantsChecks) { $InstallerArguments.Ci = $true }
@@ -185,6 +210,10 @@ function Invoke-Installation([string]$TargetFolder, [string]$StackName, [string[
 }
 
 function Invoke-Update([string]$TargetFolder) {
+  if (Test-UncommittedChanges $TargetFolder) {
+    Write-Host "  ⚠ El proyecto tiene cambios sin commitear. Conviene commitearlos antes, para ver con claridad qué cambia el kit."
+    if ((Read-Answer "¿Seguir igual? (s/N)" "N") -notmatch '^(s|si|sí)$') { Write-Host "No se actualizó nada."; return }
+  }
   Write-Host ""
   Write-Host "SIMULACIÓN: esto es lo que se actualizaría."
   try {
@@ -193,8 +222,6 @@ function Invoke-Update([string]$TargetFolder) {
     $Confirmation = Read-Answer "¿Actualizar ahora? (s/N)" "N"
     if ($Confirmation -notmatch '^(s|si|sí)$') { Write-Host "No se actualizó nada."; return }
     & $Installer -Target $TargetFolder -Update -Apply
-    Write-Host ""
-    Write-Host "Siguiente paso: revisá los cambios con 'git diff' en el proyecto y commitealos."
   } catch { Write-Host "  $($_.Exception.Message)" }
 }
 
@@ -208,12 +235,12 @@ while ($true) {
   Write-Host "  6. Ver los perfiles de stack"
   Write-Host "  0. Salir"
   switch (Read-Answer "Opción" "1") {
-    "1" { $Folder = Read-TargetFolder; $StackName = Read-StackChoice; $Tools = Read-ToolsChoice; Invoke-Installation $Folder $StackName @("all") $Tools $false }
+    "1" { $Folder = Read-TargetFolder; $StackName = Read-StackChoice; $Areas = Read-AreasChoice; $Tools = Read-ToolsChoice; Invoke-Installation $Folder $StackName @("all") $Tools $false $Areas }
     "2" {
-      $Folder = Read-TargetFolder; $StackName = Read-StackChoice; $Skills = Read-SkillsChoice; $Tools = Read-ToolsChoice
-      Invoke-Installation $Folder $StackName $Skills $Tools $false
+      $Folder = Read-TargetFolder; $StackName = Read-StackChoice; $Areas = Read-AreasChoice; $Skills = Read-SkillsChoice; $Tools = Read-ToolsChoice
+      Invoke-Installation $Folder $StackName $Skills $Tools $false $Areas
     }
-    "3" { $Folder = Read-TargetFolder; $StackName = Read-StackChoice; $Tools = Read-ToolsChoice; Invoke-Installation $Folder $StackName @("all") $Tools $true }
+    "3" { $Folder = Read-TargetFolder; $StackName = Read-StackChoice; $Areas = Read-AreasChoice; $Tools = Read-ToolsChoice; Invoke-Installation $Folder $StackName @("all") $Tools $true $Areas }
     "4" { $Folder = Read-TargetFolder; Invoke-Update $Folder }
     "5" { Show-Skills }
     "6" { Show-Stacks }

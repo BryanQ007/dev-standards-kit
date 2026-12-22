@@ -35,6 +35,7 @@ dev-standards-kit/
 │  ├─ std-dependency-audit/     rutina de paquetes, Docker y runtimes
 │  ├─ std-bugfix/               corregir un error: reproducir, test que falla, corregir
 │  ├─ std-decision-record/      registrar una decisión técnica (ADR): opciones, decisión y consecuencias
+│  ├─ std-kit-update/           actualizar el kit en el proyecto: simular, combinar los .new y sumar lo nuevo a stack.md
 │  └─ std-release/              preparar un despliegue y su vuelta atrás
 ├─ rules/            un puente por herramienta: resumen corto que apunta a docs/standards/
 │  ├─ agents/AGENTS.md · claude/CLAUDE.md · gemini/GEMINI.md
@@ -47,7 +48,7 @@ dev-standards-kit/
 └─ scripts/
    ├─ menu.sh · menu.ps1               el menú: pregunta, muestra la simulación y confirma
    ├─ install.sh · install.ps1         instaladores sin menú (simulación por defecto; --adopt, --update, --skills, --ci)
-   └─ lib/                             copia de archivos y manifiesto, compartidos por los instaladores
+   └─ lib/                             copia de archivos, manifiesto, áreas (areas.txt) y actualización, compartidos por los instaladores
 ```
 
 Las normas existen **una sola vez**, en `docs/standards/`. Los archivos de cada herramienta no las copian: resumen lo indispensable y apuntan ahí.
@@ -140,7 +141,7 @@ rm -rf /tmp/dev-standards-kit
 
 ```text
 mi-proyecto/
-├─ docs/standards/            normas + stack.md
+├─ docs/standards/            normas de las áreas elegidas + stack.md + project-rules.md (reglas propias, el kit no lo toca)
 ├─ docs/standards/skills/     procedimientos
 ├─ docs/standards/.kit-manifest   versión del kit y huella de cada archivo (lo usa --update; se commitea)
 ├─ docs/                      context, business_rules, plan, changelog, current_stage y runbook (se crean si faltan)
@@ -153,15 +154,18 @@ mi-proyecto/
 
 ### Actualizar un proyecto a una versión nueva del kit
 
-1. Traé la versión nueva del kit y commiteá lo que tengas pendiente en el proyecto.
-2. Simulá y después actualizá (o usá la opción 4 del menú):
+En el proyecto no queda el kit: quedan sus archivos en `docs/` y los puentes de cada herramienta, más `docs/standards/.kit-manifest` con la versión, lo elegido (herramientas, skills, áreas, perfil) y la huella de cada archivo. La actualización la hace **una copia nueva del kit apuntando al proyecto**.
+
+1. **Bajá la versión nueva del kit** fuera del proyecto. Si al instalar le quitaste el `origin` (Tutorial 0), `git pull` no sirve: volvé a clonarlo.
+2. **Commiteá lo pendiente en el proyecto.** El menú avisa si hay cambios sin commitear.
+3. Simulá y después actualizá (opción 4 del menú, o con el asistente: *"actualizá el kit con std-kit-update"*):
    ```bash
    sh scripts/install.sh --target ../mi-proyecto --update             # simulación
    sh scripts/install.sh --target ../mi-proyecto --update --apply     # actualiza
    # PowerShell: .\scripts\install.ps1 -Target ..\mi-proyecto -Update -Apply
    ```
-3. Si quedó algún archivo `.new`, pasá a tu archivo lo que te sirva y borrá el `.new`.
-4. Revisá con `git diff` y commiteá, incluido `docs/standards/.kit-manifest`.
+4. Al final, la salida resume qué combinar a mano (`.new`) y **lo que pide cada versión nueva**, sacado del CHANGELOG (p. ej. filas para sumar a `stack.md`). Si un `.new` es de una norma que el equipo había editado, pasá esa regla a `docs/standards/project-rules.md` y quedate con la norma nueva.
+5. Revisá con `git diff` y commiteá, incluido `docs/standards/.kit-manifest`.
 
 Qué hace con cada archivo:
 
@@ -176,10 +180,11 @@ Qué hace con cada archivo:
 | `.githooks/` (scripts) | Como cualquier archivo del kit, si el proyecto lo instaló con `--ci` |
 | `checks.yml` y `exceptions.txt` | No los toca |
 | `stack.md` | No lo toca. Avisa si cambió la plantilla o el perfil |
-| `docs/` (plan, changelog, estado actual…) | No lo toca. Avisa si falta alguno |
+| `docs/` (plan, changelog, estado actual…) y `project-rules.md` | No lo toca. Crea solo las plantillas que entraron al kit después de la versión instalada (`templates/docs/since.txt`), así nunca repone una que borraste |
+| Normas y skills de un área que no elegiste | No las agrega. Para sumar un área, instalala sin `--update` (`--areas frontend --apply`) |
 
 - **Las skills de `.claude/skills/` son puentes:** el procedimiento real está una sola vez, en `docs/standards/skills/`. Si ajustaste una skill en `.claude/skills/`, al actualizar te queda el puente en `.new`: pasá tu ajuste a la copia de `docs/standards/skills/` y quedate con el puente.
-- **Usa las herramientas y las skills ya instaladas.** Para sumar otra, instalala sin `--update` (`--tools cursor --apply`): queda anotada para la próxima.
+- **Usa las herramientas, las skills y las áreas ya instaladas.** Para sumar otra, instalala sin `--update` (`--tools cursor --apply`): queda anotada para la próxima.
 - **Proyectos instalados antes de la 1.4.0:** no tienen manifiesto. La primera vez se detecta lo instalado y cada archivo se compara con las versiones publicadas del kit.
 - **`--force`** reemplaza también lo que modificaste, con respaldo `.bak` (`.bak.1`, `.bak.2`…). Conserva `docs/`, y `stack.md` salvo que pidas un perfil con `--stack`.
 
@@ -219,6 +224,7 @@ Es la forma más simple: un menú en la consola pregunta qué instalar.
 4. Respondé lo que pide:
    - **la ruta del proyecto**;
    - **el stack**: un perfil, o `0` para la plantilla en blanco;
+   - **qué tiene el proyecto (áreas):** `frontend`, `backend`, `database` y `containers`, por número; Enter = todas, `ninguna` = solo lo común. Se instalan las normas, skills y reglas de esas áreas, y lo común (arquitectura, seguridad, tests, hitos, operación, rendimiento) siempre. Para sumar un área después, volvé a instalar eligiendo solo esa: se agrega a las que ya estaban;
    - **en la opción 2, las skills**: sus números separados por espacio, por ejemplo `4 9 12`, o `todas`;
    - **en las opciones 1, 2 y 3, las herramientas, en dos preguntas:**
      - **el editor o IDE:** `vscode`, `cursor`, `windsurf` o `jetbrains`. Enter = ninguno. Solo `cursor` y `windsurf` tienen carpeta de reglas propia; `vscode` y `jetbrains` usan lo que elijas en la pregunta del asistente;

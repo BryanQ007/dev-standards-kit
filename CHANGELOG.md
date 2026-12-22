@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.9.0 — 2026-12-22
+
+**Instalar solo lo que el proyecto usa: áreas**
+- El menú pregunta qué tiene el proyecto: `frontend`, `backend`, `database`, `containers` (`--areas` / `-Areas`). Se instalan las normas, las skills y las reglas de herramienta de esas áreas; lo común (arquitectura, seguridad, tests, hitos, operación, rendimiento, flujos) va siempre.
+- El mapa está en `scripts/lib/areas.txt`. Queda anotado en el manifiesto (`areas=`): `--update` nunca trae un área que no se eligió. Para sumar una, se instala sin `--update` eligiendo solo esa.
+- Un proyecto instalado antes de esta versión conserva todas las áreas: nada se borra.
+
+**Actualizar sin romper nada**
+- `--update` crea los documentos que entraron al kit después de la versión instalada (`templates/docs/since.txt`), como `docs/decisions/`, y nunca repone uno que el proyecto borró.
+- Al terminar muestra la lista de `.new` para combinar y **lo que pide cada versión nueva**, sacado del CHANGELOG (la línea "Para actualizar un proyecto" de cada versión).
+- El menú avisa si el proyecto tiene cambios sin commitear antes de actualizar.
+- **`docs/standards/project-rules.md`:** las reglas propias del equipo van ahí, no editando las normas. El kit nunca lo toca. Los puentes de cada herramienta lo cargan.
+- Skill nueva **`std-kit-update`**: simula, aplica cuando la persona confirma, combina los `.new` (pasando lo propio a `project-rules.md`), suma a `stack.md` lo que pide cada versión y entrega el commit.
+
+**Al día:** el índice de normas, `workflow.md`, las reglas de cada herramienta, los menús, los tests de los instaladores (áreas, plantillas nuevas, notas del CHANGELOG) y el README (Tutorial 0 y "Actualizar un proyecto").
+
+**Para actualizar un proyecto:** `--update` crea `docs/standards/project-rules.md` y, si venís de antes de la 1.8.0, `docs/decisions/`. Si el equipo había editado alguna norma, pasá esas reglas a `project-rules.md` (skill `std-kit-update`).
+
 ## 1.8.0 — 2026-12-21
 
 **Decisiones técnicas (ADR): `workflow.md §1.1`**
@@ -17,7 +35,7 @@
 
 **Al día:** `levels.md`, el índice de normas (regla 20), `stack.md`, `containers.md`, `architecture.md`, las skills de stack, hitos, revisión y adopción, el informe de adopción, las reglas de cada herramienta y los tests de los instaladores (con el puente de las skills). README: Tutorial 12.
 
-**Para actualizar un proyecto:** `--update` avisa que falta `docs/decisions/`; copiá la carpeta desde `templates/docs/decisions/` del kit.
+**Para actualizar un proyecto:** `docs/decisions/` la crea `--update` desde la 1.9.0; con el instalador de la 1.8.0, copiá la carpeta desde `templates/docs/decisions/` del kit.
 
 ## 1.7.0 — 2026-12-21
 

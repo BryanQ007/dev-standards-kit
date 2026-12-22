@@ -7,8 +7,9 @@ Instrucciones para asistentes de código (Codex, Cursor, Jules, Zed, Aider, Gemi
 ## Antes de tocar código
 
 1. Leer **`docs/standards/stack.md`**: tecnologías de frontend y backend, carpetas, equivalencias de cada patrón y comandos de verificación. Si tiene marcadores `<…>` sin completar, completarlo primero con la persona.
-2. Leer `docs/current_stage.md` y el hito en `docs/plan.md` (si existen).
-3. Leer la norma del área:
+2. Leer `docs/standards/project-rules.md` (reglas propias del proyecto, que suman a las normas).
+3. Leer `docs/current_stage.md` y el hito en `docs/plan.md` (si existen).
+4. Leer la norma del área (Si una norma no está en `docs/standards/`, esa área no se instaló porque el proyecto no la tiene.):
    - frontend → `docs/standards/frontend.md`, `responsive.md`, `design-system.md`, `accessibility.md`
    - backend → `docs/standards/backend.md`, `architecture.md`
    - base de datos → `docs/standards/database.md`
@@ -38,6 +39,7 @@ En **`docs/standards/skills/<procedimiento>/SKILL.md`** hay procedimientos en Ma
 | Revisar dependencias, Docker y runtimes (rutina semanal, cada fase, antes de desplegar, al agregar o actualizar un paquete) | `std-dependency-audit` |
 | Corregir un error | `std-bugfix` |
 | Desplegar, volver atrás o preparar el primer uso real | `std-release` |
+| Actualizar el kit de normas a una versión nueva | `std-kit-update` |
 | Auditoría de seguridad (auth, endpoints públicos, secretos, archivos, integraciones, antes de publicar) | `security-audit`: skill externa de Cloudflare. La instala la persona (`docs/standards/security.md §7`) |
 
 ## Reglas que no se negocian

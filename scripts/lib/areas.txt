@@ -1,0 +1,20 @@
+# Qué norma, skill o regla de herramienta es de cada área. Lo que no figura acá se instala siempre.
+# Lo leen scripts/lib/areas.sh y areas.ps1. Formato: área  ruta en el kit (una skill, por su carpeta).
+frontend    standards/frontend.md
+frontend    standards/responsive.md
+frontend    standards/design-system.md
+frontend    standards/accessibility.md
+frontend    skills/std-frontend-component
+frontend    skills/std-responsive
+frontend    rules/cursor/rules/std-frontend.mdc
+frontend    rules/copilot/instructions/frontend.instructions.md
+backend     standards/backend.md
+backend     skills/std-backend-module
+backend     skills/std-backend-tests
+backend     rules/cursor/rules/std-backend.mdc
+backend     rules/copilot/instructions/backend.instructions.md
+database    standards/database.md
+database    skills/std-database-migration
+database    rules/cursor/rules/std-database.mdc
+database    rules/copilot/instructions/database.instructions.md
+containers  standards/containers.md

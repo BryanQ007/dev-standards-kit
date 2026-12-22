@@ -75,6 +75,7 @@ update_existing_file() {  # usa las variables de copy_kit_file; el archivo exist
     echo "  = lo modificó el proyecto y el kit no lo cambió: $destination_file"
   else
     COUNT_TO_MERGE=$((COUNT_TO_MERGE + 1))
+    MERGE_LIST="$MERGE_LIST  · $relative_path.new$NEWLINE"
     echo "  ! lo modificó el proyecto, no se toca: $destination_file"
     write_file "$source_file" "$destination_file.new" "dejaría la versión del kit al lado" "versión del kit, para combinar"
   fi
@@ -83,6 +84,7 @@ update_existing_file() {  # usa las variables de copy_kit_file; el archivo exist
 copy_kit_folder() {
   for kit_file in "$KIT_DIR/$1"/*; do
     [ -f "$kit_file" ] || continue
+    is_kit_path_selected "$1/$(basename -- "$kit_file")" || continue
     copy_kit_file "$1/$(basename -- "$kit_file")" "$2/$(basename -- "$kit_file")"
   done
 }
@@ -107,6 +109,7 @@ copy_standards_into() {
   for kit_file in "$KIT_DIR"/standards/*; do
     [ -f "$kit_file" ] || continue
     standard_name=$(basename -- "$kit_file")
+    is_kit_path_selected "standards/$standard_name" || continue
     if [ "$standard_name" = "stack.md" ]; then copy_stack_into "$1"
     else copy_kit_file "standards/$standard_name" "$1/$standard_name"; fi
   done
@@ -115,7 +118,7 @@ copy_standards_into() {
 copy_skills_into() {
   for skill_dir in "$KIT_DIR"/skills/*/; do
     skill_name=$(basename -- "$skill_dir")
-    is_skill_selected "$skill_name" || continue
+    is_skill_selected "$skill_name" && is_kit_path_selected "skills/$skill_name" || continue
     copy_kit_file "skills/$skill_name/SKILL.md" "$1/$skill_name/SKILL.md"
   done
 }
@@ -133,7 +136,7 @@ copy_skill_bridges_into() {
   bridge_dir=$(mktemp -d)
   for skill_dir in "$KIT_DIR"/skills/*/; do
     skill_name=$(basename -- "$skill_dir")
-    is_skill_selected "$skill_name" || continue
+    is_skill_selected "$skill_name" && is_kit_path_selected "skills/$skill_name" || continue
     mkdir -p "$bridge_dir/$skill_name"
     write_skill_bridge "$skill_name" > "$bridge_dir/$skill_name/SKILL.md"
     copy_kit_file "$bridge_dir/$skill_name/SKILL.md" "$1/$skill_name/SKILL.md"
@@ -141,13 +144,14 @@ copy_skill_bridges_into() {
   rm -rf "$bridge_dir"
 }
 
-copy_project_docs() {  # base de la documentación: se crea si falta; --update solo avisa
+copy_project_docs() {  # base de la documentación: se crea si falta; --update crea solo las plantillas nuevas (since.txt)
   for template_file in "$KIT_DIR"/templates/docs/*.md "$KIT_DIR"/templates/docs/*/*.md; do
     [ -f "$template_file" ] || continue
     template_name=${template_file#"$KIT_DIR/templates/docs/"}  # con subcarpeta, p. ej. decisions/README.md
     if [ "$IS_UPDATE" -eq 0 ]; then copy_project_file "templates/docs/$template_name" "$TARGET_DIR/docs/$template_name"
     elif [ ! -e "$TARGET_DIR/docs/$template_name" ]; then
-      echo "  · falta docs/$template_name: hay una plantilla en templates/docs/ del kit"
+      if is_template_new_since_install "$template_name"; then copy_project_file "templates/docs/$template_name" "$TARGET_DIR/docs/$template_name"
+      else echo "  · falta docs/$template_name: hay una plantilla en templates/docs/ del kit"; fi
     fi
   done
 }

@@ -22,7 +22,7 @@ is_empty_dir() { [ -z "$(ls -A "$1")" ]; }
 run_install() { sh "$KIT/scripts/install.sh" "$@" > "$WORK_DIR/output" 2>&1; }
 copy_kit() {  # copia limpia del kit, para simular versiones nuevas sin tocar el repo
   rm -rf "$KIT"; mkdir "$KIT"
-  for kit_item in VERSION rules standards skills profiles templates scripts; do cp -R "$REPO_DIR/$kit_item" "$KIT/"; done
+  for kit_item in VERSION CHANGELOG.md rules standards skills profiles templates scripts; do cp -R "$REPO_DIR/$kit_item" "$KIT/"; done
 }
 new_project() { PROJECT="$WORK_DIR/$1"; mkdir "$PROJECT"; NORMS="$PROJECT/docs/standards"; MANIFEST="$NORMS/.kit-manifest"; }
 
@@ -152,8 +152,45 @@ run_install --target "$PROJECT" --update --apply
 check "--update no pisa ni duplica los controles" not test -e "$PROJECT/.githooks/check_files.sh.new"
 copy_kit
 
+new_project areas
+run_install --target "$PROJECT" --tools claude,cursor,copilot --areas backend,database --apply
+check "--areas instala la norma del área elegida" test -f "$NORMS/backend.md"
+check "--areas instala siempre lo común" test -f "$NORMS/security.md"
+check "--areas no instala normas de otras áreas" not test -e "$NORMS/frontend.md"
+check "--areas no instala la norma de contenedores si no se eligió" not test -e "$NORMS/containers.md"
+check "--areas no instala skills de otras áreas" not test -e "$NORMS/skills/std-frontend-component"
+check "--areas no deja puentes de skills de otras áreas" not test -e "$PROJECT/.claude/skills/std-responsive"
+check "--areas filtra las reglas de Cursor" not test -e "$PROJECT/.cursor/rules/std-frontend.mdc"
+check "--areas filtra las instrucciones de Copilot" not test -e "$PROJECT/.github/instructions/frontend.instructions.md"
+check "el manifiesto guarda las áreas" has_text "$MANIFEST" "areas=backend,database"
+echo "9.9.9" > "$KIT/VERSION"; echo "norma nueva" > "$KIT/standards/norma_nueva.md"
+run_install --target "$PROJECT" --update --apply
+check "--update respeta las áreas" not test -e "$NORMS/frontend.md"
+check "--update agrega lo común nuevo" test -f "$NORMS/norma_nueva.md"
+check "--update conserva las áreas en el manifiesto" has_text "$MANIFEST" "areas=backend,database"
+run_install --target "$PROJECT" --tools none --areas frontend --apply
+check "sumar un área instala sus normas" test -f "$NORMS/frontend.md"
+check "sumar un área conserva las anteriores" has_text "$MANIFEST" "areas=backend,database,frontend"
+check "rechaza un área que no existe" not run_install --target "$PROJECT" --areas mobile --apply
+check "rechaza --update con --areas" not run_install --target "$PROJECT" --update --areas backend
+
+copy_kit
+new_project "plantillas nuevas"
+run_install --target "$PROJECT" --tools none --apply
+check "crea las reglas propias del proyecto" test -f "$NORMS/project-rules.md"
+echo "REGLA PROPIA" >> "$NORMS/project-rules.md"
+run_install --target "$PROJECT" --tools none --force --apply
+check "ni --force toca las reglas propias" has_text "$NORMS/project-rules.md" "REGLA PROPIA"
+sed 's/^version=.*/version=1.7.0/' "$MANIFEST" > "$WORK_DIR/manifest_old" && cp "$WORK_DIR/manifest_old" "$MANIFEST"
+rm -r "$PROJECT/docs/decisions" "$PROJECT/docs/runbook.md"
+run_install --target "$PROJECT" --update --apply
+check "--update crea las plantillas que entraron después de la versión instalada" test -f "$PROJECT/docs/decisions/README.md"
+check "--update no repone una plantilla anterior que se borró" not test -e "$PROJECT/docs/runbook.md"
+check "--update muestra lo que pide cada versión nueva" output_has "Lo que pide cada versión nueva"
+check "--update no repite las notas de la versión instalada" not output_has "· 1.7.0:"
+
 new_project menu
-printf '1\n%s\n0\n\n1\ns\ns\n4\n%s\ns\n0\n' "$PROJECT" "$PROJECT" | sh "$KIT/scripts/menu.sh" > "$WORK_DIR/output" 2>&1
+printf '1\n%s\n0\n\n\n1\ns\ns\n4\n%s\ns\n0\n' "$PROJECT" "$PROJECT" | sh "$KIT/scripts/menu.sh" > "$WORK_DIR/output" 2>&1
 check "el menú instala" test -f "$PROJECT/CLAUDE.md"
 check "el menú agrega los controles" test -f "$PROJECT/.githooks/pre-commit"
 check "el menú actualiza" output_has "Resumen: 0 actualizados"

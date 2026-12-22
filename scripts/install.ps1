@@ -19,8 +19,10 @@ Uso (PowerShell 5.1 o 7):
   .\scripts\install.ps1 -Target ..\mi-proyecto -Tools none -Ci -Apply    # pre-commit y GitHub Actions (no los activa)
   .\scripts\install.ps1 -Target ..\mi-proyecto -Update -Apply           # trae la versión nueva del kit: actualiza lo que
                                                                         # el proyecto no modificó y deja lo demás en .new
+  .\scripts\install.ps1 -Target ..\mi-proyecto -Areas backend,database -Apply   # solo las normas de esas áreas
 Menú interactivo: .\install.ps1 (o doble clic en install.cmd) en la raíz del kit.
 Herramientas: claude, cursor, copilot, windsurf, cline, agents, gemini, none (por defecto: all). Skills: por defecto all.
+Áreas: frontend, backend, database, containers, none (por defecto: all). Lo común se instala siempre.
 Sin -Stack, docs\standards\stack.md queda como plantilla para completar (skill std-stack-setup).
 Si la política de ejecución lo bloquea: powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1 ...
 #>
@@ -28,6 +30,7 @@ param(
   [string]$Target = "",
   [string[]]$Tools = @("all"),
   [string[]]$Skills = @("all"),
+  [string[]]$Areas = @("all"),
   [string]$Stack = "",
   [switch]$ListStacks,
   [switch]$ListSkills,
@@ -43,6 +46,8 @@ $KitDir = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $KitVersion = (Get-Content (Join-Path $KitDir "VERSION") | Select-Object -First 1).Trim()
 $SelectedTools = @($Tools | ForEach-Object { $_ -split "," } | ForEach-Object { $_.Trim().ToLower() } | Where-Object { $_ -ne "" })
 $AvailableTools = @("claude", "cursor", "copilot", "windsurf", "cline", "agents", "gemini")
+$SelectedAreas = @($Areas | ForEach-Object { $_ -split "," } | ForEach-Object { $_.Trim().ToLower() } | Where-Object { $_ -ne "" })
+$AvailableAreas = @("frontend", "backend", "database", "containers")
 $AvailableStacks = @(Get-ChildItem -Path (Join-Path $KitDir "profiles") -Filter "*.md" -File | ForEach-Object { $_.BaseName })
 
 $SelectedSkills = @($Skills | ForEach-Object { $_ -split "," } | ForEach-Object { $_.Trim().ToLower() })
@@ -60,9 +65,14 @@ if ($SelectedTools.Count -eq 0) { Write-Error "-Tools está vacío. $ToolsHint" 
 foreach ($ToolName in $SelectedTools) {
   if (($AvailableTools + @("all", "none")) -notcontains $ToolName) { Write-Error "No existe la herramienta '$ToolName'. $ToolsHint" }
 }
+$AreasHint = "Disponibles: $($AvailableAreas -join ', '), all, none"
+if ($SelectedAreas.Count -eq 0) { Write-Error "-Areas está vacío. $AreasHint" }
+foreach ($AreaName in $SelectedAreas) {
+  if (($AvailableAreas + @("all", "none")) -notcontains $AreaName) { Write-Error "No existe el área '$AreaName'. $AreasHint" }
+}
 if ($Adopt -and $Force) { Write-Error "-Adopt no se combina con -Force: en un proyecto existente no se pisa nada." }
 if ($Update) {
-  $IncompatibleOptions = @("Tools", "Skills", "Stack", "Ci", "Force", "Adopt", "PersonalSkills") | Where-Object { $PSBoundParameters.ContainsKey($_) }
+  $IncompatibleOptions = @("Tools", "Skills", "Stack", "Areas", "Ci", "Force", "Adopt", "PersonalSkills") | Where-Object { $PSBoundParameters.ContainsKey($_) }
   if ($IncompatibleOptions) {
     Write-Error "-Update usa lo que el proyecto ya tiene instalado: no se combina con -$($IncompatibleOptions -join ', -'). Para sumar una herramienta o una skill, instalala sin -Update."
   }
@@ -80,6 +90,8 @@ function Test-ToolSelected([string]$ToolName) {
 
 . (Join-Path $PSScriptRoot "lib\manifest.ps1")
 . (Join-Path $PSScriptRoot "lib\files.ps1")
+. (Join-Path $PSScriptRoot "lib\areas.ps1")
+. (Join-Path $PSScriptRoot "lib\updates.ps1")
 
 if (-not $Apply) { Write-Output "SIMULACIÓN (no se copia nada). Agregá -Apply para instalar." }
 
@@ -103,8 +115,9 @@ if ($Update) {
   if ($Previous.Version -eq "") { Write-Error "Este proyecto no tiene el kit instalado: instalalo sin -Update." }
   $SelectedTools = @(Select-AvailableChoices $Previous.Tools $AvailableTools)
   $SelectedSkills = @(Select-AvailableChoices $Previous.Skills $AvailableSkills)
+  $SelectedAreas = @(Select-AvailableChoices $Previous.Areas $AvailableAreas)
   if ($AvailableStacks -contains $Previous.Stack) { $Stack = $Previous.Stack }
-  Write-Output "Versión del kit: $($Previous.Version) -> $KitVersion · herramientas: $($SelectedTools -join ',') · skills: $($SelectedSkills -join ',')"
+  Write-Output "Versión del kit: $($Previous.Version) -> $KitVersion · herramientas: $($SelectedTools -join ',') · skills: $($SelectedSkills -join ',') · áreas: $($SelectedAreas -join ',')"
 }
 
 $IsStackKept = ($Stack -eq "" -or $Update) -and (Test-Path (Join-Path $TargetDir "docs\standards\stack.md"))
@@ -163,14 +176,12 @@ if ($Apply) {
   if (-not $Update) {
     $SelectedTools = @(Merge-Choices $Previous.Tools $SelectedTools)
     $SelectedSkills = @(Merge-Choices $Previous.Skills $SelectedSkills)
+    $SelectedAreas = @(Merge-Choices $Previous.Areas $SelectedAreas)
     if ($Stack -eq "") { $ManifestStack = $Previous.Stack } else { $ManifestStack = $Stack }
   } else { $ManifestStack = $Stack }
-  Write-Manifest $SelectedTools $SelectedSkills $ManifestStack
+  Write-Manifest $SelectedTools $SelectedSkills $ManifestStack $SelectedAreas
 }
 
-if ($Update) {
-  Write-Output "Resumen: $($Counts.Updated) actualizados · $($Counts.Added) nuevos · $($Counts.ToMerge) para combinar a mano."
-  if ($Counts.ToMerge -gt 0) { Write-Output "Pasá a tu archivo lo que te sirva de cada .new y después borrá el .new." }
-}
+if ($Update) { Write-UpdateSummary }
 if ($Stack -eq "" -and -not $IsStackKept) { Write-Output "Pendiente: completá docs\standards\stack.md (a mano o con la skill std-stack-setup)." }
 Write-Output "Listo. Revisá los archivos copiados y commitealos en el proyecto si corresponde."

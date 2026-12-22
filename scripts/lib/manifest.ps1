@@ -36,8 +36,8 @@ function Get-InstalledSkills {  # "all" si están todas las del kit (o ninguna);
   return $DetectedSkills
 }
 
-function Read-PreviousInstallation {  # carga $OldEntries y devuelve versión, herramientas, skills y perfil
-  $Installation = @{ Version = ""; Tools = @(); Skills = @(); Stack = "" }
+function Read-PreviousInstallation {  # carga $OldEntries y devuelve versión, herramientas, skills, áreas y perfil
+  $Installation = @{ Version = ""; Tools = @(); Skills = @(); Areas = @(); Stack = "" }
   $ManifestFile = Join-Path $TargetDir $ManifestPath
   if (Test-Path $ManifestFile) {
     foreach ($ManifestLine in (Get-Content $ManifestFile -Encoding UTF8)) {
@@ -45,12 +45,15 @@ function Read-PreviousInstallation {  # carga $OldEntries y devuelve versión, h
       elseif ($ManifestLine -match '^version=([0-9.]+)$') { $Installation.Version = $Matches[1] }
       elseif ($ManifestLine -match '^tools=([a-z0-9,-]+)$') { $Installation.Tools = @($Matches[1] -split ",") }
       elseif ($ManifestLine -match '^skills=([a-z0-9,-]+)$') { $Installation.Skills = @($Matches[1] -split ",") }
+      elseif ($ManifestLine -match '^areas=([a-z0-9,-]+)$') { $Installation.Areas = @($Matches[1] -split ",") }
       elseif ($ManifestLine -match '^stack=([a-z0-9-]+)$') { $Installation.Stack = $Matches[1] }
     }
+    if ($Installation.Areas.Count -eq 0) { $Installation.Areas = @("all") }  # manifiesto anterior a la 1.9.0: se instalaban todas
   } elseif (Test-Path (Join-Path $TargetDir "docs\standards\README.md")) {
     $Installation.Version = "anterior a la 1.4.0"
     $Installation.Tools = @(Get-InstalledTools)
     $Installation.Skills = @(Get-InstalledSkills)
+    $Installation.Areas = @("all")
   }
   return $Installation
 }
@@ -80,7 +83,7 @@ function Copy-PendingEntries {  # entradas que esta corrida no tocó: se conserv
   }
 }
 
-function Write-Manifest([string[]]$ToolNames, [string[]]$SkillNames, [string]$StackName) {
+function Write-Manifest([string[]]$ToolNames, [string[]]$SkillNames, [string]$StackName, [string[]]$AreaNames) {
   [string[]]$SortedPaths = @($NewEntries.Keys)
   [System.Array]::Sort($SortedPaths, [System.StringComparer]::Ordinal)
   $ManifestLines = @(
@@ -88,6 +91,7 @@ function Write-Manifest([string[]]$ToolNames, [string[]]$SkillNames, [string]$St
     "version=$KitVersion"
     "tools=$($ToolNames -join ',')"
     "skills=$($SkillNames -join ',')"
+    "areas=$($AreaNames -join ',')"
     "stack=$StackName"
   ) + @($SortedPaths | ForEach-Object { "$($NewEntries[$_])  $_" })
   $Utf8WithoutBom = New-Object System.Text.UTF8Encoding($false)

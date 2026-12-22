@@ -22,7 +22,7 @@ function Invoke-Install([hashtable]$Options) { return (& "$Kit\scripts\install.p
 function Copy-Kit {
   if (Test-Path $Kit) { Remove-Item $Kit -Recurse -Force }
   New-Item -ItemType Directory $Kit | Out-Null
-  foreach ($KitItem in "VERSION", "rules", "standards", "skills", "profiles", "templates", "scripts") {
+  foreach ($KitItem in "VERSION", "CHANGELOG.md", "rules", "standards", "skills", "profiles", "templates", "scripts") {
     Copy-Item (Join-Path $RepoDir $KitItem) $Kit -Recurse
   }
 }
@@ -142,6 +142,45 @@ try {
   Test-That "ni -Force toca checks.yml" (Test-Text $Workflow "# PROPIO")
   Test-That "ni -Force toca las excepciones" (Test-Text "$Project\.githooks\exceptions.txt" "# PROPIO")
   Test-That "rechaza -Update con -Ci" (Test-Rejected @{ Target = $Project; Update = $true; Ci = $true })
+
+  Copy-Kit
+  $Project = New-Project "areas"; $Norms = "$Project\docs\standards"; $Manifest = "$Norms\.kit-manifest"
+  Invoke-Install @{ Target = $Project; Tools = "claude,cursor,copilot"; Areas = "backend,database"; Apply = $true } | Out-Null
+  Test-That "-Areas instala la norma del área elegida" (Test-Path "$Norms\backend.md")
+  Test-That "-Areas instala siempre lo común" (Test-Path "$Norms\security.md")
+  Test-That "-Areas no instala normas de otras áreas" (-not (Test-Path "$Norms\frontend.md"))
+  Test-That "-Areas no instala la norma de contenedores si no se eligió" (-not (Test-Path "$Norms\containers.md"))
+  Test-That "-Areas no instala skills de otras áreas" (-not (Test-Path "$Norms\skills\std-frontend-component"))
+  Test-That "-Areas no deja puentes de skills de otras áreas" (-not (Test-Path "$Project\.claude\skills\std-responsive"))
+  Test-That "-Areas filtra las reglas de Cursor" (-not (Test-Path "$Project\.cursor\rules\std-frontend.mdc"))
+  Test-That "-Areas filtra las instrucciones de Copilot" (-not (Test-Path "$Project\.github\instructions\frontend.instructions.md"))
+  Test-That "el manifiesto guarda las áreas" (Test-Text $Manifest "areas=backend,database")
+  Set-Content "$Kit\VERSION" "9.9.9"; Set-Content "$Kit\standards\norma_nueva.md" "norma nueva"
+  Invoke-Install @{ Target = $Project; Update = $true; Apply = $true } | Out-Null
+  Test-That "-Update respeta las áreas" (-not (Test-Path "$Norms\frontend.md"))
+  Test-That "-Update agrega lo común nuevo" (Test-Path "$Norms\norma_nueva.md")
+  Test-That "-Update conserva las áreas en el manifiesto" (Test-Text $Manifest "areas=backend,database")
+  Invoke-Install @{ Target = $Project; Tools = "none"; Areas = "frontend"; Apply = $true } | Out-Null
+  Test-That "sumar un área instala sus normas" (Test-Path "$Norms\frontend.md")
+  Test-That "sumar un área conserva las anteriores" (Test-Text $Manifest "areas=backend,database,frontend")
+  Test-That "rechaza un área que no existe" (Test-Rejected @{ Target = $Project; Areas = "mobile"; Apply = $true })
+  Test-That "rechaza -Update con -Areas" (Test-Rejected @{ Target = $Project; Update = $true; Areas = "backend" })
+
+  Copy-Kit
+  $Project = New-Project "plantillas nuevas"; $Norms = "$Project\docs\standards"; $Manifest = "$Norms\.kit-manifest"
+  Invoke-Install @{ Target = $Project; Tools = "none"; Apply = $true } | Out-Null
+  Test-That "crea las reglas propias del proyecto" (Test-Path "$Norms\project-rules.md")
+  Add-Text "$Norms\project-rules.md" "REGLA PROPIA"
+  Invoke-Install @{ Target = $Project; Tools = "none"; Force = $true; Apply = $true } | Out-Null
+  Test-That "ni -Force toca las reglas propias" (Test-Text "$Norms\project-rules.md" "REGLA PROPIA")
+  $OldManifest = [System.IO.File]::ReadAllText($Manifest) -replace '(?m)^version=.*$', 'version=1.7.0'
+  [System.IO.File]::WriteAllText($Manifest, $OldManifest)
+  Remove-Item "$Project\docs\decisions" -Recurse; Remove-Item "$Project\docs\runbook.md"
+  $UpdateOutput = Invoke-Install @{ Target = $Project; Update = $true; Apply = $true }
+  Test-That "-Update crea las plantillas que entraron después de la versión instalada" (Test-Path "$Project\docs\decisions\README.md")
+  Test-That "-Update no repone una plantilla anterior que se borró" (-not (Test-Path "$Project\docs\runbook.md"))
+  Test-That "-Update muestra lo que pide cada versión nueva" ($UpdateOutput.Contains("Lo que pide cada versión nueva"))
+  Test-That "-Update no repite las notas de la versión instalada" (-not $UpdateOutput.Contains("· 1.7.0:"))
 
   if (Get-Command sh -ErrorAction SilentlyContinue) {
     $ShellProject = New-Project "con-sh"; $PowerShellProject = New-Project "con-ps"

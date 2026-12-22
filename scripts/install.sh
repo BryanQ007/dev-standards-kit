@@ -19,8 +19,10 @@
 #   sh scripts/install.sh --target ../mi-proyecto --tools none --ci --apply   # pre-commit y GitHub Actions (no los activa)
 #   sh scripts/install.sh --target ../mi-proyecto --update --apply       # trae la versión nueva del kit: actualiza lo que
 #                                                                       # el proyecto no modificó y deja lo demás en .new
+#   sh scripts/install.sh --target ../mi-proyecto --areas backend,database --apply   # solo las normas de esas áreas
 # Menú interactivo: sh install.sh (en la raíz del kit).
 # Herramientas: claude, cursor, copilot, windsurf, cline, agents, gemini, none (por defecto: all). Skills: por defecto all.
+# Áreas: frontend, backend, database, containers, none (por defecto: all). Lo común se instala siempre.
 # Sin --stack, docs/standards/stack.md queda como plantilla para completar (skill std-stack-setup).
 set -eu
 
@@ -28,6 +30,7 @@ KIT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 TARGET_DIR=""
 SELECTED_TOOLS="all"
 SELECTED_SKILLS="all"
+SELECTED_AREAS="all"
 SELECTED_STACK=""
 IS_APPLY=0
 IS_FORCE=0
@@ -38,16 +41,18 @@ IS_CI=0
 IS_CHOICE_GIVEN=0
 KIT_VERSION=$(tr -d '\r\n' < "$KIT_DIR/VERSION")
 AVAILABLE_TOOLS="claude cursor copilot windsurf cline agents gemini"
+AVAILABLE_AREAS="frontend backend database containers"
 
 while [ $# -gt 0 ]; do
   case "$1" in
-    --target|--tools|--skills|--stack) [ $# -ge 2 ] || { echo "Falta el valor de $1." >&2; exit 2; } ;;
+    --target|--tools|--skills|--stack|--areas) [ $# -ge 2 ] || { echo "Falta el valor de $1." >&2; exit 2; } ;;
   esac
-  case "$1" in --tools|--skills|--stack|--ci) IS_CHOICE_GIVEN=1 ;; esac
+  case "$1" in --tools|--skills|--stack|--areas|--ci) IS_CHOICE_GIVEN=1 ;; esac
   case "$1" in
     --target) TARGET_DIR="$2"; shift 2 ;;
     --tools) SELECTED_TOOLS="$2"; shift 2 ;;
     --skills) SELECTED_SKILLS="$2"; shift 2 ;;
+    --areas) SELECTED_AREAS="$2"; shift 2 ;;
     --list-skills)
       for skill_dir in "$KIT_DIR"/skills/*/; do basename -- "$skill_dir"; done
       exit 0 ;;
@@ -61,7 +66,7 @@ while [ $# -gt 0 ]; do
     --adopt) IS_ADOPT=1; shift ;;
     --update) IS_UPDATE=1; shift ;;
     --ci) IS_CI=1; shift ;;
-    -h|--help) sed -n '2,24p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,26p' "$0"; exit 0 ;;
     *) echo "Opción desconocida: $1" >&2; exit 2 ;;
   esac
 done
@@ -71,7 +76,7 @@ if [ "$IS_ADOPT" -eq 1 ] && [ "$IS_FORCE" -eq 1 ]; then
 fi
 
 if [ "$IS_UPDATE" -eq 1 ] && [ $((IS_ADOPT + IS_FORCE + IS_PERSONAL_SKILLS + IS_CHOICE_GIVEN)) -gt 0 ]; then
-  echo "--update usa lo que el proyecto ya tiene instalado: no se combina con --tools, --skills, --stack, --ci, --force, --adopt ni --personal-skills." >&2
+  echo "--update usa lo que el proyecto ya tiene instalado: no se combina con --tools, --skills, --stack, --areas, --ci, --force, --adopt ni --personal-skills." >&2
   echo "Para sumar una herramienta o una skill, instalala sin --update." >&2; exit 2
 fi
 
@@ -104,6 +109,16 @@ for tool_name in $requested_tools; do
   esac
 done
 
+if [ -z "$(echo "$SELECTED_AREAS" | tr -d ' ,')" ]; then
+  echo "--areas está vacío. Disponibles: $AVAILABLE_AREAS, all, none" >&2; exit 2
+fi
+for area_name in $(echo "$SELECTED_AREAS" | tr ',' ' '); do
+  case " $AVAILABLE_AREAS all none " in
+    *" $area_name "*) ;;
+    *) echo "No existe el área '$area_name'. Disponibles: $AVAILABLE_AREAS, all, none" >&2; exit 2 ;;
+  esac
+done
+
 is_skill_selected() {
   [ "$SELECTED_SKILLS" = "all" ] && return 0
   case ",$SELECTED_SKILLS," in *",$1,"*) return 0 ;; *) return 1 ;; esac
@@ -115,6 +130,8 @@ is_tool_selected() {
 
 . "$KIT_DIR/scripts/lib/manifest.sh"
 . "$KIT_DIR/scripts/lib/files.sh"
+. "$KIT_DIR/scripts/lib/areas.sh"
+. "$KIT_DIR/scripts/lib/updates.sh"
 
 [ "$IS_APPLY" -eq 0 ] && echo "SIMULACIÓN (no se copia nada). Agregá --apply para instalar."
 
@@ -140,8 +157,9 @@ if [ "$IS_UPDATE" -eq 1 ]; then
   available_skills=$(for skill_dir in "$KIT_DIR"/skills/*/; do basename -- "$skill_dir"; done | tr '\n' ' ')
   SELECTED_TOOLS=$(keep_available_choices "$OLD_TOOLS" "$AVAILABLE_TOOLS")
   SELECTED_SKILLS=$(keep_available_choices "$OLD_SKILLS" "$available_skills")
+  SELECTED_AREAS=$(keep_available_choices "$OLD_AREAS" "$AVAILABLE_AREAS")
   if [ -f "$KIT_DIR/profiles/$OLD_STACK.md" ]; then SELECTED_STACK="$OLD_STACK"; fi
-  echo "Versión del kit: $OLD_VERSION -> $KIT_VERSION · herramientas: $SELECTED_TOOLS · skills: $SELECTED_SKILLS"
+  echo "Versión del kit: $OLD_VERSION -> $KIT_VERSION · herramientas: $SELECTED_TOOLS · skills: $SELECTED_SKILLS · áreas: $SELECTED_AREAS"
 fi
 
 STACK_LABEL="${SELECTED_STACK:-plantilla para completar}"
@@ -212,14 +230,12 @@ if [ "$IS_APPLY" -eq 1 ]; then
   if [ "$IS_UPDATE" -eq 0 ]; then
     SELECTED_TOOLS=$(merge_choices "$OLD_TOOLS" "$SELECTED_TOOLS")
     SELECTED_SKILLS=$(merge_choices "$OLD_SKILLS" "$SELECTED_SKILLS")
+    SELECTED_AREAS=$(merge_choices "$OLD_AREAS" "$SELECTED_AREAS")
     SELECTED_STACK=${SELECTED_STACK:-$OLD_STACK}
   fi
-  write_manifest "$SELECTED_TOOLS" "$SELECTED_SKILLS" "$SELECTED_STACK"
+  write_manifest "$SELECTED_TOOLS" "$SELECTED_SKILLS" "$SELECTED_STACK" "$SELECTED_AREAS"
 fi
 
-if [ "$IS_UPDATE" -eq 1 ]; then
-  echo "Resumen: $COUNT_UPDATED actualizados · $COUNT_ADDED nuevos · $COUNT_TO_MERGE para combinar a mano."
-  if [ "$COUNT_TO_MERGE" -gt 0 ]; then echo "Pasá a tu archivo lo que te sirva de cada .new y después borrá el .new."; fi
-fi
+[ "$IS_UPDATE" -eq 1 ] && print_update_summary
 [ "$IS_STACK_PENDING" -eq 1 ] && echo "Pendiente: completá docs/standards/stack.md (a mano o con la skill std-stack-setup)."
 echo "Listo. Revisá los archivos copiados y commitealos en el proyecto si corresponde."

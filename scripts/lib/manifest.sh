@@ -55,18 +55,21 @@ detect_skills() {  # "all" si están todas las del kit (o ninguna); si no, la li
   if [ "$is_any_missing" -eq 0 ] || [ -z "$detected_skills" ]; then echo "all"; else echo "$detected_skills"; fi
 }
 
-load_previous_installation() {  # deja OLD_VERSION, OLD_TOOLS, OLD_SKILLS, OLD_STACK y OLD_ENTRIES
-  OLD_VERSION=""; OLD_TOOLS=""; OLD_SKILLS=""; OLD_STACK=""
+load_previous_installation() {  # deja OLD_VERSION, OLD_TOOLS, OLD_SKILLS, OLD_STACK, OLD_AREAS y OLD_ENTRIES
+  OLD_VERSION=""; OLD_TOOLS=""; OLD_SKILLS=""; OLD_STACK=""; OLD_AREAS=""
   if [ -f "$TARGET_DIR/$MANIFEST_PATH" ]; then
     OLD_VERSION=$(sed -n 's/^version=//p' "$TARGET_DIR/$MANIFEST_PATH" | head -n 1 | tr -cd '0-9.')
     OLD_TOOLS=$(read_manifest_value tools)
     OLD_SKILLS=$(read_manifest_value skills)
     OLD_STACK=$(read_manifest_value stack)
+    OLD_AREAS=$(read_manifest_value areas)
+    OLD_AREAS=${OLD_AREAS:-all}  # manifiesto anterior a la 1.9.0: se instalaban todas
     OLD_ENTRIES="$NEWLINE$(tr -d '\r' < "$TARGET_DIR/$MANIFEST_PATH" | grep -E '^[0-9a-f]{64}  ' || true)$NEWLINE"
   elif [ -f "$TARGET_DIR/docs/standards/README.md" ]; then
     OLD_VERSION="anterior a la 1.4.0"
     OLD_TOOLS=$(detect_tools)
     OLD_SKILLS=$(detect_skills)
+    OLD_AREAS=all
   fi
 }
 
@@ -104,12 +107,13 @@ carry_over_entries() {  # entradas que esta corrida no tocó: se conservan; con 
   return 0
 }
 
-write_manifest() {  # $1 = herramientas, $2 = skills, $3 = perfil de stack
+write_manifest() {  # $1 = herramientas, $2 = skills, $3 = perfil de stack, $4 = áreas
   {
     echo "# Lo escribe el instalador de dev-standards-kit. No se edita; se commitea con el proyecto."
     echo "version=$KIT_VERSION"
     echo "tools=$1"
     echo "skills=$2"
+    echo "areas=$4"
     echo "stack=$3"
     printf '%s' "$NEW_ENTRIES" | grep . | LC_ALL=C sort -k 2
   } > "$TARGET_DIR/$MANIFEST_PATH"

@@ -12,6 +12,8 @@ Este archivo solo conecta Claude Code con las normas del proyecto. **La fuente d
 
 @docs/standards/stack.md
 
+@docs/standards/project-rules.md
+
 Si `stack.md` tiene marcadores `<…>`, completarlo primero con la skill `std-stack-setup`.
 
 El nivel de exigencia está en `stack.md §1` (sin declarar, `producción`). [docs/standards/levels.md](docs/standards/levels.md) dice qué se ajusta en `prototipo` e `interno`. Nunca bajarlo por cuenta propia.
@@ -32,6 +34,7 @@ Según el área que se toque, leer además (o usar la skill correspondiente):
 - Rendimiento: [docs/standards/performance.md](docs/standards/performance.md) · Accesibilidad: [docs/standards/accessibility.md](docs/standards/accessibility.md).
 - Errores: skill `std-bugfix` (reproducir, test que falla, corregir). API y fechas: [docs/standards/architecture.md §4](docs/standards/architecture.md).
 - Revisión: skill `std-code-review`
+- Actualizar el kit de normas: skill `std-kit-update`. Si una norma no está en `docs/standards/`, esa área no se instaló porque el proyecto no la tiene.
 
 ## Estado actual
 

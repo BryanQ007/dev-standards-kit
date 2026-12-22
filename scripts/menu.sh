@@ -9,6 +9,7 @@ INSTALLER="$KIT_DIR/scripts/install.sh"
 KIT_VERSION=$(tr -d '\r\n' < "$KIT_DIR/VERSION" 2>/dev/null || echo "?")
 MENU_IDES="vscode cursor windsurf jetbrains"
 MENU_AIS="claude codex antigravity copilot gemini cline"
+MENU_AREAS="frontend backend database containers"
 
 print_title() {
   echo ""
@@ -107,6 +108,21 @@ ask_skills() {
   if [ -z "$SELECTED_SKILLS" ]; then echo "  Ninguna válida: se instalan todas."; SELECTED_SKILLS="all"; fi
 }
 
+ask_areas() {  # qué tiene el proyecto: define qué normas, skills y reglas se instalan
+  print_title "qué tiene el proyecto"
+  echo "  1. frontend     pantallas: normas de frontend, responsive, diseño y accesibilidad"
+  echo "  2. backend      API, reglas de negocio e integraciones"
+  echo "  3. database     base de datos, migraciones y seeders"
+  echo "  4. containers   Docker: Dockerfile y compose"
+  echo "  Lo común (arquitectura, seguridad, tests, hitos, operación, rendimiento) se instala siempre."
+  ask "Números de las áreas, separados por espacio (Enter = todas, 'ninguna' = solo lo común)" ""
+  SELECTED_AREAS="all"
+  [ -z "$ANSWER" ] && return 0
+  if [ "$ANSWER" = "ninguna" ]; then SELECTED_AREAS="none"; return 0; fi
+  SELECTED_AREAS=$(pick_from_list "$MENU_AREAS" "$(echo "$ANSWER" | tr ',' ' ')")
+  if [ -z "$SELECTED_AREAS" ]; then echo "  Ninguna válida: se instalan todas."; SELECTED_AREAS="all"; fi
+}
+
 ide_tool_keys() {  # editor elegido -> carpeta de reglas que necesita (VS Code y JetBrains no tienen carpeta propia)
   case "$1" in
     cursor) echo "cursor" ;;
@@ -176,6 +192,7 @@ run_installation() {  # $1 = opciones extra (p. ej. --adopt)
   print_title "resumen"
   echo "  Proyecto:     $TARGET_DIR"
   echo "  Stack:        ${STACK_OPTION:-plantilla en blanco}"
+  echo "  Áreas:        $SELECTED_AREAS"
   echo "  Skills:       $SELECTED_SKILLS"
   echo "  Herramientas: $SELECTED_TOOLS"
   echo "  Controles:    ${CI_OPTION:-sin controles automáticos}"
@@ -183,13 +200,13 @@ run_installation() {  # $1 = opciones extra (p. ej. --adopt)
   echo ""
   echo "SIMULACIÓN: esto es lo que se copiaría."
   # shellcheck disable=SC2086
-  sh "$INSTALLER" --target "$TARGET_DIR" --skills "$SELECTED_SKILLS" --tools "$SELECTED_TOOLS" $STACK_OPTION $CI_OPTION $1
+  sh "$INSTALLER" --target "$TARGET_DIR" --skills "$SELECTED_SKILLS" --tools "$SELECTED_TOOLS" --areas "$SELECTED_AREAS" $STACK_OPTION $CI_OPTION $1
   echo ""
   ask "¿Instalar ahora? (s/N)" "N"
   case "$ANSWER" in
     s|S|si|SI|sí|Sí)
       # shellcheck disable=SC2086
-      sh "$INSTALLER" --target "$TARGET_DIR" --skills "$SELECTED_SKILLS" --tools "$SELECTED_TOOLS" $STACK_OPTION $CI_OPTION $1 --apply
+      sh "$INSTALLER" --target "$TARGET_DIR" --skills "$SELECTED_SKILLS" --tools "$SELECTED_TOOLS" --areas "$SELECTED_AREAS" $STACK_OPTION $CI_OPTION $1 --apply
       echo ""
       echo "Siguiente paso: revisá lo copiado con 'git diff' en el proyecto y seguí el README del kit (Tutoriales 1 a 4)." ;;
     *) echo "No se instaló nada." ;;
@@ -197,6 +214,11 @@ run_installation() {  # $1 = opciones extra (p. ej. --adopt)
 }
 
 run_update() {
+  if command -v git >/dev/null 2>&1 && [ -n "$(git -C "$TARGET_DIR" status --porcelain 2>/dev/null)" ]; then
+    echo "  ⚠ El proyecto tiene cambios sin commitear. Conviene commitearlos antes, para ver con claridad qué cambia el kit."
+    ask "¿Seguir igual? (s/N)" "N"
+    case "$ANSWER" in s|S|si|SI|sí|Sí) ;; *) echo "No se actualizó nada."; return 0 ;; esac
+  fi
   echo ""
   echo "SIMULACIÓN: esto es lo que se actualizaría."
   sh "$INSTALLER" --target "$TARGET_DIR" --update || return 0
@@ -204,9 +226,7 @@ run_update() {
   ask "¿Actualizar ahora? (s/N)" "N"
   case "$ANSWER" in
     s|S|si|SI|sí|Sí)
-      sh "$INSTALLER" --target "$TARGET_DIR" --update --apply || return 0
-      echo ""
-      echo "Siguiente paso: revisá los cambios con 'git diff' en el proyecto y commitealos." ;;
+      sh "$INSTALLER" --target "$TARGET_DIR" --update --apply || return 0 ;;
     *) echo "No se actualizó nada." ;;
   esac
 }
@@ -221,11 +241,11 @@ while :; do
   echo "  6. Ver los perfiles de stack"
   echo "  0. Salir"
   ask "Opción" "1"
-  SELECTED_SKILLS="all"; SELECTED_TOOLS="all"; STACK_OPTION=""
+  SELECTED_SKILLS="all"; SELECTED_TOOLS="all"; SELECTED_AREAS="all"; STACK_OPTION=""
   case "$ANSWER" in
-    1) ask_target; ask_stack; ask_tools; ask_ci; run_installation "" ;;
-    2) ask_target; ask_stack; ask_skills; ask_tools; ask_ci; run_installation "" ;;
-    3) ask_target; ask_stack; ask_tools; ask_ci; run_installation "--adopt" ;;
+    1) ask_target; ask_stack; ask_areas; ask_tools; ask_ci; run_installation "" ;;
+    2) ask_target; ask_stack; ask_areas; ask_skills; ask_tools; ask_ci; run_installation "" ;;
+    3) ask_target; ask_stack; ask_areas; ask_tools; ask_ci; run_installation "--adopt" ;;
     4) ask_target; run_update ;;
     5) show_skills ;;
     6) show_stacks ;;

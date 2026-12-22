@@ -1,0 +1,6 @@
+# En qué versión del kit entró cada plantilla de templates/docs/. Las que no figuran son anteriores a la 1.4.0.
+# --update crea en el proyecto solo las que entraron después de la versión instalada: nunca repone una que se borró.
+runbook.md                   1.6.0
+decisions/README.md          1.8.0
+decisions/0000-plantilla.md  1.8.0
+standards/project-rules.md   1.9.0

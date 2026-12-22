@@ -1,6 +1,6 @@
 # Instrucciones para GitHub Copilot
 
-La fuente de verdad son las normas de `docs/standards/` (empezar por `docs/standards/README.md`). **Las tecnologías de frontend y backend, las carpetas y los comandos están en `docs/standards/stack.md`**: usarlas y no agregar otras sin acordarlo. Este archivo solo resume y apunta.
+La fuente de verdad son las normas de `docs/standards/` (empezar por `docs/standards/README.md`). **Las tecnologías de frontend y backend, las carpetas y los comandos están en `docs/standards/stack.md`**: usarlas y no agregar otras sin acordarlo. Leer también `docs/standards/project-rules.md` (reglas propias del proyecto, que suman a las normas). Este archivo solo resume y apunta.
 
 - Ningún archivo de código supera 200 líneas; una responsabilidad por archivo.
 - Backend: `router → service → repository → DAO`; reglas de negocio solo en services; todo filtrado por organización; errores de dominio con `code`; sin borrado de negocio (bajas lógicas con motivo); acciones críticas con permiso, confirmación y motivo cuando el catálogo lo exige.

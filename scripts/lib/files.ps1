@@ -59,6 +59,7 @@ function Copy-KitFile([string]$RelativeSource, [string]$DestinationFile) {  # ru
       Write-Output "  = lo modificó el proyecto y el kit no lo cambió: $DestinationFile"
     } else {
       $Counts.ToMerge++
+      $MergeList.Add("$RelativePath.new")
       Write-Output "  ! lo modificó el proyecto, no se toca: $DestinationFile"
       Write-KitFile $SourceFile "$DestinationFile.new" "dejaría la versión del kit al lado" "versión del kit, para combinar"
     }
@@ -78,6 +79,7 @@ function Copy-KitFile([string]$RelativeSource, [string]$DestinationFile) {  # ru
 
 function Copy-KitFolder([string]$RelativeFolder, [string]$DestinationFolder) {
   Get-ChildItem -Path (Join-Path $KitDir $RelativeFolder) -File | ForEach-Object {
+    if (-not (Test-KitPathSelected "$RelativeFolder/$($_.Name)")) { return }
     Copy-KitFile (Join-Path $RelativeFolder $_.Name) (Join-Path $DestinationFolder $_.Name)
   }
 }
@@ -98,6 +100,7 @@ function Copy-StackInto([string]$StandardsFolder) {  # stack.md lo completa el p
 
 function Copy-StandardsInto([string]$StandardsFolder) {
   Get-ChildItem -Path (Join-Path $KitDir "standards") -File | ForEach-Object {
+    if (-not (Test-KitPathSelected "standards/$($_.Name)")) { return }
     if ($_.Name -eq "stack.md") { Copy-StackInto $StandardsFolder }
     else { Copy-KitFile (Join-Path "standards" $_.Name) (Join-Path $StandardsFolder $_.Name) }
   }
@@ -106,6 +109,7 @@ function Copy-StandardsInto([string]$StandardsFolder) {
 function Copy-SkillsInto([string]$SkillsFolder) {
   Get-ChildItem -Path (Join-Path $KitDir "skills") -Directory | ForEach-Object {
     if (-not (($SelectedSkills -contains "all") -or ($SelectedSkills -contains $_.Name))) { return }
+    if (-not (Test-KitPathSelected "skills/$($_.Name)")) { return }
     Copy-KitFile "skills\$($_.Name)\SKILL.md" (Join-Path $SkillsFolder "$($_.Name)\SKILL.md")
   }
 }
@@ -127,6 +131,7 @@ function Copy-SkillBridgesInto([string]$SkillsFolder) {
   try {
     Get-ChildItem -Path (Join-Path $KitDir "skills") -Directory | ForEach-Object {
       if (-not (($SelectedSkills -contains "all") -or ($SelectedSkills -contains $_.Name))) { return }
+      if (-not (Test-KitPathSelected "skills/$($_.Name)")) { return }
       $BridgeFile = Join-Path $BridgeDir "$($_.Name)\SKILL.md"
       New-Item -ItemType Directory -Force -Path (Split-Path $BridgeFile -Parent) | Out-Null
       [System.IO.File]::WriteAllText($BridgeFile, (Get-SkillBridgeText $_.Name), (New-Object System.Text.UTF8Encoding($false)))
@@ -135,13 +140,16 @@ function Copy-SkillBridgesInto([string]$SkillsFolder) {
   } finally { Remove-Item -Recurse -Force $BridgeDir -ErrorAction SilentlyContinue }
 }
 
-function Copy-ProjectDocs {  # base de la documentación: se crea si falta; -Update solo avisa
+function Copy-ProjectDocs {  # base de la documentación: se crea si falta; -Update crea solo las plantillas nuevas (since.txt)
   $TemplatesDir = Join-Path $KitDir "templates\docs"
   Get-ChildItem -Path $TemplatesDir -Filter "*.md" -File -Recurse | ForEach-Object {
     $TemplateName = $_.FullName.Substring($TemplatesDir.Length + 1)  # con subcarpeta, p. ej. decisions\README.md
     $ProjectDocument = Join-Path $TargetDir "docs\$TemplateName"
     if (-not $Update) { Copy-ProjectFile "templates\docs\$TemplateName" $ProjectDocument }
-    elseif (-not (Test-Path $ProjectDocument)) { Write-Output "  · falta docs\${TemplateName}: hay una plantilla en templates\docs\ del kit" }
+    elseif (-not (Test-Path $ProjectDocument)) {
+      if (Test-TemplateNewSinceInstall $TemplateName) { Copy-ProjectFile "templates\docs\$TemplateName" $ProjectDocument }
+      else { Write-Output "  · falta docs\${TemplateName}: hay una plantilla en templates\docs\ del kit" }
+    }
   }
 }
 

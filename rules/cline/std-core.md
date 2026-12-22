@@ -1,6 +1,6 @@
 # Normas del proyecto (Cline)
 
-Fuente de verdad: `docs/standards/README.md`. Primero `docs/standards/stack.md` (tecnologías de front y back, carpetas, equivalencias y comandos); después la norma del área:
+Fuente de verdad: `docs/standards/README.md`. Primero `docs/standards/stack.md` (tecnologías de front y back, carpetas, equivalencias y comandos) y `docs/standards/project-rules.md` (reglas propias del proyecto, que suman a las normas); después la norma del área (si no está en `docs/standards/`, esa área no aplica):
 
 - Frontend: `docs/standards/frontend.md`, `responsive.md`, `design-system.md`
 - Backend: `docs/standards/backend.md`, `architecture.md`

@@ -6,6 +6,8 @@ Punto de entrada **único y neutral**. Son archivos Markdown planos: los lee cua
 
 > Se instalan en el proyecto como `docs/standards/`. Las normas son **independientes de la tecnología**: cada proyecto declara su stack (frontend, backend, base, carpetas, comandos) en [stack.md](stack.md), y las normas y skills lo leen de ahí. Las rutas de ejemplo usan `<frontend>/` y `<backend>/`.
 
+> **Lo propio de cada proyecto:** las reglas del equipo van en [project-rules.md](project-rules.md), que el kit nunca toca; las normas no se editan, así una actualización no choca con nada. Se instalan solo las normas de las **áreas** que tiene el proyecto (frontend, backend, base de datos, contenedores; se ven en `.kit-manifest`). Si un enlace de esta tabla no abre, esa área no aplica al proyecto.
+
 ## Normas por área
 
 | Área | Archivo | Leer cuando… |
